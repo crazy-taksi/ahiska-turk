@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#000000">
+<title>Ahıska Arşiv</title>
+<style>
+/* Ahıska Arşiv: Telegram'ın gece temasından esinli. Siyah zemin, lacivert yüzeyler,
+   anlamına göre renklenen dolu düğmeler (mavi ilerle, yeşil onayla, kırmızı kapat, sarı bağış, mor paylaş). */
+:root{color-scheme:dark;--bg:#000;--ink:#f4f8fc;--mute:#93a5b8;--line:#22303e;--soft:#0b1118;--card:#111a24;--up:#1b2836;--l:#22303e;--m:#93a5b8;
+--blue:#0b72e7;--green:#098744;--red:#e5253d;--violet:#8b45f5;--pink:#d81b74;--teal:#08818f;--orange:#cf4a00;--gold:#ffb020;
+--sky:#4fb3ff;--mint:#3ddc84;--rose:#ff6b7d;--lilac:#b98aff;--main:var(--blue);--hot:var(--sky);scrollbar-color:#2c3d4e transparent}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+::selection{background:#0b72e7;color:#fff}
+[hidden]{display:none!important}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+input,textarea,select{caret-color:var(--sky);accent-color:var(--blue)}
+.top{max-width:1320px;margin:0 auto;padding:22px max(2vw,16px) 10px;display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center}
+.top>div:first-of-type{flex:1 1 320px}
+.top h1{font-size:30px;line-height:1.1;letter-spacing:-.025em;margin:0;display:flex;align-items:center;gap:12px}
+.top h1 .seal{width:44px;height:44px}
+.top p{margin:8px 0 0;color:var(--mute);max-width:68ch;font-size:15px}
+.sw{display:none;border-radius:14px;padding:3px;gap:3px;background:var(--card)}
+.sw button{display:flex;align-items:center;justify-content:center;gap:8px;border:none;background:none;border-radius:11px;padding:0 16px;min-height:44px;font-weight:600;color:var(--mute);position:relative}
+.sw button[aria-pressed=true]{background:var(--blue);color:#fff}
+.stage{padding:14px 0 28px;display:flex;justify-content:center;gap:40px;flex-wrap:wrap}
+.col{display:grid;gap:10px;justify-items:center;width:min(390px,100%);flex:none}
+#ph-m,#ph-g{width:100%}
+.wrap{max-width:1320px;margin:0 auto;display:grid;grid-template-columns:270px minmax(0,1fr);gap:20px;padding:0 max(2vw,12px)}
+.side{position:sticky;top:8px;align-self:start;max-height:calc(100svh - 16px);overflow-y:auto;background:var(--soft);border-radius:18px;padding:10px;scrollbar-width:thin}
+@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}.side{position:static;max-height:none;order:2}}
+.col h2{margin:0;font-size:17px;display:flex;gap:8px;align-items:center}
+.col h2 i{width:10px;height:10px;border-radius:4px;background:var(--sky)}
+.col.g h2 i{background:var(--lilac)}
+.crumb{font-size:14px;color:var(--mute);min-height:21px;text-align:center}
+.crumb b{color:var(--ink)}
+@media(max-width:899px){.sw{display:flex}.col[hidden]{display:none!important}}
+@media(min-width:900px){.col[hidden]{display:grid!important}}
+
+.phone{width:100%;height:800px;max-height:calc(100svh - 24px);min-height:620px;border:8px solid #1c2631;border-radius:46px;overflow:hidden;display:flex;flex-direction:column;position:relative;background:#000;color:var(--ink);box-shadow:none;font-size:15px;isolation:isolate}
+.g .phone,.sheet .g{--main:var(--violet);--hot:var(--lilac)}
+.status{display:flex;justify-content:space-between;align-items:center;padding:10px 26px 4px;font-size:13px;font-weight:650;background:var(--card)}
+.status svg{width:46px;height:13px}
+.hdr{background:var(--card);padding:8px 12px 12px;display:flex;align-items:center;gap:10px;min-height:60px}
+.hdr h3{margin:0;font-size:19px;letter-spacing:-.015em;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.g .status,.g .hdr{background:#1d1533}
+.entry .status,.entry .hdr{background:#000}
+.back{border:none;background:var(--up);border-radius:13px;display:grid;place-items:center;width:42px;height:42px;color:var(--hot);padding:0;flex:none}
+
+/* Profil fotoğrafı: tam daire yerine squircle. corner-shape desteklenmiyorsa yuvarlatılmış kare. */
+.ava,.seal{border-radius:32%;overflow:hidden;flex:none;display:grid;place-items:center}
+@supports(corner-shape:squircle){.ava,.seal{border-radius:50%;corner-shape:squircle}}
+.ava{width:52px;height:52px;color:#fff;font-weight:700;font-size:18px;letter-spacing:.01em;border:none}
+.ava img{width:100%;height:100%;object-fit:cover;display:block}
+.ava.s{width:44px;height:44px;font-size:15px}
+.ava.xl{width:124px;height:124px;font-size:44px}
+.a0{background:linear-gradient(180deg,#ff6a5c,#d61f45)}.a1{background:linear-gradient(180deg,#f58a1f,#c24400)}.a2{background:linear-gradient(180deg,#a06bff,#6a35e0)}.a3{background:linear-gradient(180deg,#2fb65c,#077a3b)}.a4{background:linear-gradient(180deg,#19b3bd,#077282)}.a5{background:linear-gradient(180deg,#3fa2ff,#0b63d1)}.a6{background:linear-gradient(180deg,#f2589f,#bd1566)}
+.seal{width:36px;height:36px;background:linear-gradient(180deg,#ffc73d,#ff8a00);color:#231500}
+.seal svg.i{width:64%;height:64%;stroke-width:2}
+.hello{flex:1;font-size:18px;line-height:1.2;font-weight:700;letter-spacing:-.015em}
+.hello small{display:block;color:var(--m);font-size:13px;font-weight:400;letter-spacing:0;margin-top:2px}
+.g .hello small{color:#c4b5e6}
+.ib{border:none;background:var(--up);border-radius:14px;position:relative;padding:0;display:grid;place-items:center;width:44px;height:44px;flex:none;color:#fff;text-decoration:none}
+.ib.app{background:linear-gradient(180deg,#19b3bd,#0b63d1)}
+.scr{flex:1;overflow-y:auto;padding:12px;display:grid;gap:12px;align-content:start;overscroll-behavior:contain;scrollbar-width:thin}
+.big .scr{font-size:18px}
+.tabs{display:grid;grid-template-columns:repeat(5,1fr);background:var(--card);padding:6px 6px 14px}
+.tab{border:none;background:none;border-radius:14px;padding:6px 0 4px;font-size:11.5px;font-weight:550;color:var(--m);display:grid;justify-items:center;gap:3px;position:relative;min-height:52px}
+.tab svg.i{width:25px;height:25px}
+.tab[aria-current=page]{color:var(--hot);font-weight:700}
+.tab[aria-current=page] svg.i{stroke-width:2.2}
+.tab.mid i{width:46px;height:34px;border-radius:13px;background:var(--main);color:#fff;display:grid;place-items:center;margin-top:-4px;font-style:normal}
+.tab.mid{gap:0}
+svg.i{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+.card{background:var(--card);border-radius:18px;padding:12px 14px}
+.card h4{margin:0 0 4px;font-size:15px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.card h4 button{border:none;background:none;color:var(--hot);font-size:14px;font-weight:600;padding:8px 0 8px 12px}
+.mcard{border:none;width:100%;text-align:left;border-radius:22px;padding:16px;color:#fff;background:linear-gradient(140deg,#0b72e7,#0a4fb8 55%,#3b1fa6);display:grid;gap:12px}
+.mcard small{color:#dbe9ff;font-size:13px}
+.mcard b{font-size:20px;letter-spacing:-.015em;line-height:1.2}
+.mcard .r{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.mcard .who{display:flex;gap:14px;align-items:center}
+.mcard .who .ava{width:76px;height:76px;font-size:27px}
+.mcard .who>span:last-child{display:grid;gap:3px}
+.mcard .no{letter-spacing:.06em;font-variant-numeric:tabular-nums;font-size:15px;font-weight:600}
+.kut{color:#ffd37a;font-size:14px;font-weight:600}
+.quick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 4px;padding:4px 0}
+.qa{border:none;background:none;border-radius:16px;padding:4px 0;display:grid;justify-items:center;gap:7px;font-size:12.5px;font-weight:550;text-align:center;line-height:1.2;color:var(--ink);text-decoration:none}
+.qa i,.row i,.opt i{width:58px;height:58px;border-radius:19px;display:grid;place-items:center;color:#fff;flex:none}
+.qa i svg.i{width:28px;height:28px}
+.row{display:flex;align-items:center;gap:12px;padding:10px 0;border:none;border-bottom:1px solid var(--l);background:none;width:100%;text-align:left;min-height:60px;color:var(--ink);text-decoration:none}
+.row:last-child{border-bottom:none}
+.row.card{border:none;padding:10px 14px}
+.row i,.opt i{width:40px;height:40px;border-radius:13px}
+.row i svg.i,.opt i svg.i{width:22px;height:22px}
+.row .t{flex:1}
+.row .t b{display:block;font-size:16px;font-weight:600;line-height:1.3}
+.row .t span{font-size:14px;color:var(--m)}
+.row .t em{display:block;font-style:normal;font-size:13px;color:var(--gold);font-weight:600;margin-top:2px}
+.row .t .tier{color:#fff;font-size:12px}
+.row .t .said{color:var(--ink);font-size:15px}
+.chev{color:#5d7186;font-size:24px;line-height:1}
+.pill{border-radius:9px;padding:3px 9px;font-size:12.5px;font-weight:650;white-space:nowrap;color:#fff}
+.s0{background:var(--blue)}.s1,.s2{background:var(--gold);color:#1c1200}.s3{background:var(--violet)}.s4{background:var(--green)}.sr{background:var(--red)}
+.prog{display:flex;gap:4px;margin-top:7px}
+.prog span{flex:1;height:5px;border-radius:3px;background:#2a3a4a}
+.prog span.on{background:var(--mint)}
+.step5{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin-top:12px}
+.step5 div{font-size:11.5px;color:var(--m);text-align:center;line-height:1.2}
+.step5 div::before{content:"";display:block;height:6px;border-radius:3px;background:#2a3a4a;margin-bottom:6px}
+.step5 div.on::before{background:var(--mint)}
+.step5 div.cur{color:var(--ink);font-weight:700}
+.tl{display:grid;gap:14px;border-left:2px solid var(--l);margin-left:6px;padding-left:16px;font-size:15px}
+.tl div{position:relative}
+.tl div::before{content:"";position:absolute;left:-23px;top:5px;width:12px;height:12px;border-radius:5px;background:var(--hot)}
+.tl small{display:block;color:var(--m);font-size:13px}
+.tl q{display:block;quotes:none;background:var(--up);border-radius:12px;padding:8px 11px;margin-top:6px;font-size:14px}
+.next{background:#241a05;box-shadow:inset 0 0 0 1.5px var(--gold)}
+.next .note{color:#e2cb9c}
+.next b{display:block;font-size:18px}
+
+.btn{border:none;border-radius:15px;background:var(--main);color:#fff;font-weight:650;font-size:16px;padding:13px 14px;width:100%;min-height:52px;display:flex;align-items:center;justify-content:center;gap:9px;text-align:center;text-decoration:none;line-height:1.2}
+.btn.ok{background:var(--green)}.btn.no{background:var(--red)}.btn.am{background:var(--gold);color:#1c1200}.btn.pu{background:var(--violet)}.btn.te{background:var(--teal)}.btn.pi{background:var(--pink)}
+.btn.alt{background:#16324f;color:#a9d6ff}
+.g .btn.alt{background:#2c2150;color:#d9c8ff}
+@media(hover:hover){.btn:hover,.ib:hover,.chip.c:hover,.x:hover{filter:brightness(1.12)}.row:is(button,a):hover b,.grp li button:hover{color:var(--hot)}.opt:hover,.key:hover{background:#223346}}
+.btn:active,.qa:active i,.ib:active{transform:scale(.97)}
+.btn:disabled{opacity:.5;cursor:default}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fl{font-size:14px;color:var(--m);margin:2px 2px -7px}
+.in{width:100%;border:1.5px solid transparent;border-radius:14px;padding:12px 14px;font:inherit;font-size:16px;background:var(--up);color:var(--ink);min-height:50px}
+.in:focus{border-color:var(--hot);outline:none}
+.in::placeholder{color:#8fa3b8}
+.sheet .in{background:#223346}
+textarea.in{min-height:92px;resize:none}
+.code{text-align:center;font-size:28px;font-weight:650;letter-spacing:.32em;text-indent:.32em;font-variant-numeric:tabular-nums}
+.opt{border:none;background:var(--up);border-radius:15px;padding:12px 14px;text-align:left;display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;min-height:52px}
+.opt[aria-pressed=true]{background:#0d3560;box-shadow:inset 0 0 0 2px var(--hot)}
+.g .opt[aria-pressed=true]{background:#33216a}
+.opt svg.i{color:var(--hot)}.opt i svg.i{color:#fff}
+.chips{display:flex;gap:7px;overflow-x:auto;padding:2px 0;scrollbar-width:none}
+.chip{border:none;background:var(--up);border-radius:12px;padding:8px 14px;font-size:14.5px;font-weight:600;white-space:nowrap;min-height:42px;color:#c6d4e2;flex:none}
+.chip.on{background:var(--main);color:#fff}
+.chip.c{color:#fff;background:var(--blue)}.chip.c.ok{background:var(--green)}.chip.c.am{background:var(--gold);color:#1c1200}.chip.c.pu{background:var(--violet)}
+.sheet .chip:not(.on){background:#223346}
+.chips.wrap{flex-wrap:wrap;display:flex;max-width:none;margin:0;padding:2px 0}
+.note{font-size:14px;color:var(--m);line-height:1.45}
+label.note{align-items:flex-start;color:#c6d4e2}
+label.note input{width:20px;height:20px;margin:0;flex:none}
+.err{color:var(--rose);font-size:14px;font-weight:600}
+.info{background:#0c2744;color:#bfe0ff;border-radius:16px;padding:13px 14px;font-size:14.5px}
+.ask{background:#3a2905;color:#ffe3ab;border-radius:18px;padding:14px;display:grid;gap:10px;font-size:15px}
+.done{text-align:center;display:grid;gap:8px;padding-top:20px;justify-items:center}
+.done>b{font-size:22px;letter-spacing:-.02em;line-height:1.2}
+.done .ok{width:84px;height:84px;border-radius:30px;background:var(--green);color:#fff;display:grid;place-items:center;margin:0 auto 6px}
+.done .ok.wait{background:var(--gold);color:#1c1200}
+.done .ok svg.i{width:44px;height:44px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:9px 16px;font-size:15px}
+.kv span:nth-child(odd){color:var(--m)}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.kpi{border:none;background:var(--card);border-radius:18px;padding:13px 14px;text-align:left;display:grid;gap:3px;color:#fff}
+.kpi small{font-size:13px;line-height:1.25;color:inherit}
+.kpi b{font-size:28px;line-height:1.1;font-variant-numeric:tabular-nums}
+.kpi:nth-child(1){background:var(--blue)}.kpi:nth-child(2){background:var(--orange)}.kpi:nth-child(3){background:var(--teal)}.kpi:nth-child(4){background:var(--pink)}
+.money .kpi:nth-child(1){background:var(--green)}.money .kpi:nth-child(2){background:var(--red)}
+.pins{display:flex;gap:16px;justify-content:center;padding:8px 0 12px}
+.pins span{width:18px;height:18px;border-radius:7px;background:#2a3a4a}
+.pins span.on{background:var(--sky)}
+.keys{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.key{background:var(--up);border:none;border-radius:17px;min-height:58px;font-size:25px;font-weight:600}
+.key[data-key="⌫"]{background:var(--red);color:#fff;display:grid;place-items:center}
+.qrsvg{width:200px;height:200px;display:block;margin:6px auto 10px;border-radius:16px;border:10px solid #fff}
+.empty{text-align:center;color:var(--m);font-size:15px;padding:18px 8px}
+.pyr{display:grid;gap:6px;justify-items:center;padding:4px 0}
+.lvl{border:none;border-radius:13px;padding:10px;color:#fff;font-size:13.5px;font-weight:650;line-height:1.15;display:flex;gap:7px;align-items:center;justify-content:center;text-align:center;min-height:48px;background:var(--blue)}
+.lvl:nth-child(1){background:var(--gold);color:#1c1200}.lvl:nth-child(2){background:var(--orange)}.lvl:nth-child(3){background:var(--red)}.lvl:nth-child(4){background:var(--pink)}.lvl:nth-child(5){background:var(--violet)}.lvl:nth-child(6){background:#5b50e6}.lvl:nth-child(8){background:var(--teal)}.lvl:nth-child(9){background:var(--green)}
+.lvl .ln{width:24px;height:24px;border-radius:8px;background:rgba(0,0,0,.22);display:grid;place-items:center;font-size:12px;flex:none}
+.post{background:var(--card);border-radius:18px;padding:14px;display:grid;gap:11px;font-size:15.5px}
+.post .ph{display:flex;gap:12px;align-items:center}
+.post .ph b{display:block;font-size:16px;line-height:1.25}
+.post .ph small{color:var(--m);font-size:13px;display:block;line-height:1.35;margin-top:2px}
+.post .acts{display:flex;gap:8px;flex-wrap:wrap}
+.post .acts button{border:none;background:var(--up);color:#c6d4e2;font-size:14px;font-weight:600;padding:0 13px;border-radius:12px;min-height:40px;display:flex;align-items:center;gap:7px}
+.post .acts svg.i{width:19px;height:19px}
+.post .acts button[data-like] svg{color:var(--rose)}
+.post .acts button.on{background:var(--red);color:#fff}
+.post .acts button.on svg{fill:currentColor;color:#fff}
+.post .acts button[data-go] svg{color:var(--sky)}
+.post .acts .hi{background:var(--green);color:#fff}
+.here{background:linear-gradient(140deg,#ffc73d,#ff9a1f);color:#1c1200;border-radius:20px;padding:16px;display:grid;gap:9px}
+.here b{font-size:19px;letter-spacing:-.015em}
+.here .note{color:#3d2700}
+.here .btn{background:#1c1200;color:#fff}
+.ptag{font-size:12px;font-weight:700;border-radius:8px;padding:3px 8px;background:var(--teal);color:#fff;white-space:nowrap;align-self:flex-start}
+.ptag.hi{background:var(--gold);color:#1c1200}
+.mtile{height:130px;border-radius:15px;background:linear-gradient(160deg,#8b45f5,#0b63d1);display:grid;place-items:center;color:#fff;font-size:16px;font-weight:650}
+.bt{background:#2a3a4a;border-radius:5px;height:9px;overflow:hidden}
+.bt i{display:block;height:100%;background:var(--mint);border-radius:5px}
+.bl{display:grid;gap:5px;margin-bottom:12px}
+.bl:nth-of-type(2) .bt i{background:var(--sky)}.bl:nth-of-type(3) .bt i{background:var(--gold)}.bl:nth-of-type(4) .bt i{background:var(--lilac)}
+.bh{display:flex;justify-content:space-between;font-size:14px;gap:8px}
+.bh b{font-variant-numeric:tabular-nums;font-weight:650;white-space:nowrap}
+.tier{font-size:12px;font-weight:650;border-radius:8px;padding:3px 8px;color:#fff;white-space:nowrap;display:inline-block}
+.me{display:grid;justify-items:center;gap:4px;text-align:center;padding:10px 0 6px}
+.me b{font-size:24px;letter-spacing:-.02em;line-height:1.2;margin-top:8px}
+.acct{display:flex;align-items:center;gap:14px;width:100%;border:none;border-radius:20px;padding:14px;text-align:left;background:linear-gradient(140deg,#0c7f95,#0b63d1);color:#fff}
+.acct span:nth-child(2){flex:1}
+.acct b{display:block;font-size:18px;line-height:1.25}
+.acct small{font-size:13.5px;color:#e3f2ff;display:block;line-height:1.35}
+.acct .ava{width:64px;height:64px;font-size:22px}
+.brand{display:grid;justify-items:center;gap:8px;text-align:center;padding:26px 0 12px}
+.brand .seal{width:112px;height:112px;margin-bottom:8px}
+.brand b{font-size:30px;letter-spacing:-.03em;line-height:1.1}
+.big2{font-size:23px;letter-spacing:-.02em;line-height:1.2}
+
+.sheetwrap{position:absolute;inset:0;z-index:6;display:flex;flex-direction:column;justify-content:flex-end}
+.scrim{position:absolute;inset:0;background:rgba(0,0,0,.66);border:none}
+.sheet{position:relative;background:#16202b;border-radius:28px 28px 0 0;padding:16px 16px 24px;display:grid;gap:12px;max-height:86%;overflow-y:auto}
+.sheet h4{margin:0;font-size:21px;letter-spacing:-.02em;padding-right:96px;min-height:40px;display:flex;align-items:center}
+.x{position:absolute;right:16px;top:16px;border:none;border-radius:13px;background:var(--red);color:#fff;font-weight:650;font-size:15px;min-height:40px;padding:0 15px}
+.toast{position:absolute;left:12px;right:12px;bottom:96px;margin:0 auto;width:fit-content;z-index:7;background:#f4f8fc;color:#0b1118;border-radius:14px;padding:10px 16px;font-size:14px;font-weight:600;text-align:center;box-shadow:0 10px 28px rgba(0,0,0,.5)}
+@media(prefers-reduced-motion:no-preference){.scr.fwd{animation:fwd .24s cubic-bezier(.16,1,.3,1)}.scr.bwd{animation:bwd .24s cubic-bezier(.16,1,.3,1)}@keyframes fwd{from{transform:translateX(26px);opacity:.6}}@keyframes bwd{from{transform:translateX(-26px);opacity:.6}}.sheet.in1{animation:up .3s cubic-bezier(.16,1,.3,1)}@keyframes up{from{transform:translateY(60px)}}button{transition:transform .12s,filter .12s,background-color .12s}}
+
+.band{border-top:1px solid var(--line);padding:24px 0 30px}
+.rules{display:grid;gap:14px 28px;grid-template-columns:repeat(auto-fit,minmax(min(250px,100%),1fr))}
+.rules h2{font-size:20px;margin:0;grid-column:1/-1}
+.rules div{font-size:14.5px;color:var(--mute)}
+.rules b{color:var(--ink);display:block}
+.foot{padding:0 0 30px;margin:0;color:var(--mute);font-size:14px}
+.side summary{font-weight:700;font-size:15px;padding:8px 6px;cursor:pointer}
+.tree{display:grid;gap:6px;padding-bottom:6px}
+.grp{background:var(--card);border-radius:14px;padding:9px 10px}
+.grp>b{display:flex;align-items:center;gap:8px;font-size:14px;margin-bottom:7px}
+.grp>b i{width:22px;height:22px;border-radius:8px;background:var(--blue);color:#fff;display:grid;place-items:center;font-style:normal;font-size:12px;flex:none}
+.g2 .grp>b i{background:var(--violet)}
+.grp ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:5px}
+.grp ul ul,.grp li{display:contents}
+.grp li button{border:none;background:var(--up);border-radius:9px;padding:4px 10px;min-height:32px;font-size:13.5px;text-align:left;color:#c6d4e2}
+.grp li button.on{background:var(--gold);color:#1c1200;font-weight:650}
+.abc{border:none;background:var(--violet);color:#fff;border-radius:14px;min-height:46px;padding:0 18px;font-weight:650}
+.abc[aria-pressed=true]{background:var(--green)}
+.acct,.acct *{text-decoration:none}
+.chips{min-height:46px}
+.step5 div{font-size:10.5px;letter-spacing:-.01em}
+.brand .note,.done .note{text-wrap:balance}
+
+/* Telefonda tam ekran: sayfa sabit, yalnızca uygulamanın içi kayar. data-hand değerini JS verir: dik | yatay */
+:root[data-hand],:root[data-hand] body{position:fixed;inset:0 0 auto;width:100%;height:var(--app-h,100dvh);margin:0;overflow:hidden;overscroll-behavior:none;background:#000}
+:root[data-hand] *{touch-action:pan-x pan-y;-webkit-tap-highlight-color:transparent}
+[data-hand] body{display:flex;flex-direction:column}
+[data-hand] :is(.side,.band,.foot,.crumb,.phone .status),[data-hand] .top>div:first-of-type{display:none}
+[data-hand] main.wrap{flex:1 1 0;min-height:0;width:100%;max-width:none;margin:0;padding:0;display:block;overflow:clip}
+[data-hand] main.wrap>div{height:100%}
+[data-hand] .stage{height:100%;padding:0;gap:0;flex-wrap:nowrap;justify-content:flex-start}
+:root[data-hand] .col,:root[data-hand] .col[hidden]{display:flex!important;flex-direction:column;width:50%;height:100%;gap:0}
+[data-hand] .col>[id^=ph-]{flex:1 1 0;min-height:0}
+[data-hand] .phone{height:100%;max-height:none;min-height:0;border:0;border-radius:0;box-shadow:none}
+[data-hand] .scr{scrollbar-width:none}
+[data-hand] .scr::-webkit-scrollbar{display:none}
+[data-hand] .hdr{padding-top:10px}
+/* Dikey: üstte Üye / Görevli geçişi, iki uygulama yana kayar */
+[data-hand=dik] .col h2{display:none}
+[data-hand=dik] .stage{width:200%;transition:transform .38s cubic-bezier(.16,1,.3,1)}
+[data-hand=dik][data-shown=g] .stage{transform:translateX(-50%)}
+[data-hand=dik] .top{flex:none;width:100%;margin:0;padding:calc(7px + env(safe-area-inset-top)) 10px 7px;gap:8px;flex-wrap:nowrap;background:#000}
+[data-hand=dik] .sw{order:-1;flex:1;display:grid;grid-template-columns:1fr 1fr;gap:0;position:relative;background:var(--up)}
+[data-hand=dik] .sw::before{content:"";position:absolute;inset:3px auto 3px 3px;width:calc(50% - 3px);border-radius:11px;background:var(--blue);transition:transform .38s cubic-bezier(.16,1,.3,1),background-color .25s}
+[data-hand=dik][data-shown=g] .sw::before{transform:translateX(100%);background:var(--violet)}
+[data-hand=dik] .sw button,[data-hand=dik] .sw button[aria-pressed=true]{background:none;padding:0 6px;min-height:42px;font-size:15.5px}
+[data-hand=dik] .abc{min-height:48px;padding:0 12px;font-size:14px;background:var(--up);color:var(--lilac)}
+[data-hand=dik] .tabs{padding-bottom:calc(8px + env(safe-area-inset-bottom))}
+[data-hand=dik] .entry .scr,[data-hand=dik] .sheet{padding-bottom:calc(20px + env(safe-area-inset-bottom))}
+/* Yatay: üye ve görevli yan yana */
+[data-hand=yatay] :is(.top,.sw){display:none}
+[data-hand=yatay] main.wrap{padding:0 env(safe-area-inset-right) 0 env(safe-area-inset-left)}
+[data-hand=yatay] .stage{zoom:.82;width:100%}
+[data-hand=yatay] .col.g{border-left:2px solid var(--l)}
+[data-hand=yatay] .col h2{font-size:13px;height:26px;color:var(--mute)}
+[data-hand=yatay] .in{font-size:20px}
+[data-hand=yatay] .hdr{min-height:54px;padding-block:6px}
+[data-hand=yatay] .tabs{padding:3px 6px calc(3px + env(safe-area-inset-bottom))}
+[data-hand=yatay] .toast{bottom:72px}
+@media(prefers-reduced-motion:reduce){[data-hand] .stage,[data-hand] .sw::before{transition:none!important}}
+[data-hand=yatay] .col h2{padding-left:12px;align-self:flex-start}
+[data-hand] .entry .toast{bottom:calc(18px + env(safe-area-inset-bottom))}
+</style>
+</head>
+<body>
+<header class="top">
+<div>
+<h1><span class="seal" id="toplogo"></span>Ahıska Arşiv</h1>
+<p>Solda üyenin uygulaması, sağda görevlinin uygulaması. Birinde yaptığınız işlem diğerinde de görünür. Ekran listesinden istediğiniz sayfaya geçebilirsiniz.</p>
+</div>
+<button type="button" class="abc" id="abc" data-abc aria-pressed="false">Кирилл</button>
+<div class="sw" role="group" aria-label="Telefon seç">
+<button type="button" id="sw-m" data-sw="m" aria-pressed="true">Üye</button>
+<button type="button" id="sw-g" data-sw="g" aria-pressed="false">Görevli</button>
+</div>
+</header>
+<main class="wrap">
+<aside class="side" aria-label="Ekran haritası"><details open><summary>Üye uygulaması</summary><div class="tree" id="tree-m"></div></details><details open><summary>Görevli uygulaması</summary><div class="tree g2" id="tree-g"></div></details></aside>
+<div>
+<div class="stage">
+<section class="col m" id="col-m" aria-label="Üye uygulaması"><h2><i></i>Üye uygulaması</h2><div id="ph-m"></div><div class="crumb" id="cr-m"></div></section>
+<section class="col g" id="col-g" aria-label="Görevli uygulaması"><h2><i></i>Görevli uygulaması</h2><div id="ph-g"></div><div class="crumb" id="cr-g"></div></section>
+</div>
+<section class="band" aria-label="Ekran haritası">
+<div class="in2">
+<div class="rules"><h2>Navigasyon kuralları</h2>
+<div><b>5 sekme hep altta</b>Her ekran tek bir sekmeye bağlı. Sekmeye dokununca o sekmenin başına dönülür.</div>
+<div><b>En fazla iki adım derin</b>Sekme → liste → detay.</div>
+<div><b>Geri her zaman bir üst ekrana</b>Nerede olduğunuz telefonun altında yazar.</div>
+<div><b>Kısayol asıl yere götürür</b>Ana sayfadaki “Belgelerim” Profil sekmesini açar; alttaki sekme de değişir.</div>
+<div><b>İşlem alttan açılan pencerede</b>Yönlendirme, karar, tasdik, ödeme gibi işlemler sayfadan çıkmadan yapılır.</div>
+</div>
+</div>
+</section>
+<p class="foot">Kişiler, numaralar, tutarlar ve kayıtlar örnektir.</p>
+</div>
+</main>
+<script>
+{
+const IC={home:'<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>',list:'<path d="M8 6h11M8 12h11M8 18h11M4 6h.01M4 12h.01M4 18h.01"/>',qr:'<path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2zM14 18h2M18 14h2"/>',org:'<path d="M3 21h18M5 21V9l7-5 7 5v12M9 21v-6h6v6"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>',plus:'<path d="M12 5v14M5 12h14"/>',doc:'<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h5M10 16h5"/>',cal:'<path d="M4 6h16v14H4zM4 10h16M8 3v5M16 3v5"/>',mega:'<path d="M4 10v4h3l7 4V6L7 10z"/><path d="M17 9a4 4 0 010 6"/>',people:'<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c.5-3.5 3-5 6-5s5.5 1.5 6 5M15 15c3 0 5 1.5 5.5 4"/>',pin:'<path d="M12 21s-6-6-6-11a6 6 0 0112 0c0 5-6 11-6 11z"/><circle cx="12" cy="10" r="2"/>',archive:'<path d="M3 5h18v4H3zM5 9v10h14V9M10 13h4"/>',check:'<path d="M12 3l7 3v6c0 4-3 7.5-7 9-4-1.5-7-5-7-9V6z"/><path d="M9 12l2 2 4-4"/>',coin:'<circle cx="12" cy="12" r="8"/><path d="M12 8v8M9.5 10h4a1.5 1.5 0 010 3h-3a1.5 1.5 0 000 3h4"/>',heart:'<path d="M12 20s-7-4.5-7-10a4 4 0 017-2.5A4 4 0 0119 10c0 5.5-7 10-7 10z"/>',text:'<path d="M5 6h14M12 6v13M9 19h6"/>',lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/>',chat:'<path d="M4 5h16v11H9l-5 4z"/>',inbox:'<path d="M4 13l2-8h12l2 8v6H4z"/><path d="M4 13h5l1 2h4l1-2h5"/>',folder:'<path d="M3 6h7l2 2h9v11H3z"/>',hist:'<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>',route:'<path d="M5 19V9a4 4 0 014-4h10M15 1l4 4-4 4"/>',gavel:'<path d="M14 4l6 6M11 7l6 6M8 10l6 6-2 2-6-6zM3 21l6-6"/>',play:'<path d="M7 4l12 8-12 8z"/>',vote:'<path d="M5 12l4 4 10-10"/><path d="M4 20h16"/>',pen:'<path d="M4 20l1-4L16 5l3 3L8 19z"/><path d="M14 7l3 3"/>',tick:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',back:'<path d="M14 6l-6 6 6 6"/>',del:'<path d="M9 6h11v12H9l-6-6zM12 9.5l5 5M17 9.5l-5 5"/>',out:'<path d="M14 4H5v16h9M10 12h11M17 8l4 4-4 4"/>',phone:'<path d="M6 3H3c-1 10 8 19 18 18v-3l-5-2-2 2c-4-2-6-4-8-8l2-2z"/>',share:'<path d="M14 4l7 7-7 7v-5C7 13 4 15 3 19c0-8 4-11 11-11z"/>',logo:'<path d="M3.5 4.5h17v4h-17zM5 8.5v11h14v-11"/><path d="M7.5 17l3-5 2 3 1.5-2 2.5 4z"/>',social:'<path d="M3 19L9.5 6l3.5 7 2.5-5L21 19zM18 5h.01"/>',job:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V4h6v3"/>'};
+const sv=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${IC[n]}</svg>`;
+const ic=(n,c)=>`<i style="background:${c}">${sv(n)}</i>`;
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const C={b:"#0b72e7",t:"#08818f",o:"#cf4a00",g:"#098744",p:"#8b45f5",r:"#e5253d",d:"#5b50e6",k:"#d81b74"};
+const now=()=>{const d=new Date();return "Bugün "+String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");};
+const ini=n=>String(n).split(" ").map(w=>w[0]||"").join("").slice(0,2);
+const av=(n,c="")=>n===ME.n?(ME.photo?`<span class="ava ${c}"><img src="${ME.photo}" alt=""></span>`:`<span class="ava ${c} a6" aria-hidden="true">${esc(ini(n))}</span>`):`<span class="ava ${c} a${[...String(n)].reduce((a,x)=>a+x.codePointAt(0),0)%7}" aria-hidden="true">${esc(ini(n))}</span>`;
+const seal=()=>`<span class="seal">${sv("logo")}</span>`;
+const tl0=n=>Math.round(n).toLocaleString("tr-TR")+" ₺";
+
+/* ===== Ortak hesap =====
+   Sosyal Medya ve Arşiv aynı hesabı "ahiska-hesap" anahtarından okur. Bazı tarayıcılar file:// sayfalarında
+   depolamayı paylaşmaz; bu yüzden uygulamalar arası geçişte hesap bağlantının # kısmıyla da taşınır.
+   shortcut: istemci tarafı demo oturumu, gerçek üründe sunucudan verilen tek kullanımlık belirteçle değişmeli. */
+const KEY="ahiska-hesap",OTHER_URL="Ahiska_Sosyal_Medya_v5.html";
+const DEMO={n:"Ayşe Demir",tel:"+90 555 000 00 12",city:"Bursa, Türkiye",village:"Adigön",ok:true,demo:true,apps:{}};
+const txt=(v,d="")=>(String(v??"").replace(/[<>&"`]/g,"").replace(/'/g,"’").trim()||d).slice(0,80);
+const cleanAcc=a=>a&&typeof a==="object"&&a.n?{n:txt(a.n,"Üye"),tel:txt(a.tel),city:txt(a.city,"Belirtilmedi"),village:txt(a.village,"Belirtilmedi"),ok:a.ok===true,demo:a.demo===true,photo:/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(a.photo||"")?a.photo:"",apps:{sosyal:!!a.apps?.sosyal,arsiv:!!a.apps?.arsiv}}:null;
+const loadAcc=()=>{try{return cleanAcc(JSON.parse(localStorage.getItem(KEY)));}catch{return null;}};
+let ACC=loadAcc();
+const saveAcc=()=>{try{localStorage.setItem(KEY,JSON.stringify(ACC));}catch{}};
+const digits=t=>String(t||"").replace(/\D/g,"");
+const otherUrl=(x={})=>OTHER_URL+"#hesap="+encodeURIComponent(JSON.stringify({a:ACC&&ACC.apps.arsiv?ACC:null,...x}));
+const readHand=()=>{if(!location.hash.startsWith("#hesap="))return null;let h=null;try{h=JSON.parse(decodeURIComponent(location.hash.slice(7)));}catch{}history.replaceState(null,"",location.pathname+location.search);return h;};
+window.name="ahiska-arsiv";
+
+const ME={};
+const setMe=a=>{const was=ME.n;Object.assign(ME,{n:a.n,ad:a.n.split(" ")[0],ini:ini(a.n),photo:a.photo,demo:a.demo,tel:a.tel,vil:a.village,sehir:a.city.split(",")[0],no:a.demo?"AA-TR-16-004128":"AA-TR-16-004129",kut:"Kütük: "+a.village,ik:a.city});return was;};
+setMe(ACC||DEMO);
+const STAFF={n:"Emre K.",rol:"Operatör · Koordinasyon Merkezi"};
+const STG=["Alındı","Birimde","Karar verildi","Uygulamada","Tamamlandı"];
+const MSTG=["Alındı","İnceleniyor","Karar verildi","Uygulanıyor","Tamamlandı"];
+const NEXT=["Birime yönlendir","Karar kaydet","Uygulamaya al","Tamamla",""];
+const UNITS=["Bursa Temsilciliği","Kültür Komitesi","Eğitim Komitesi","Hukuk Komitesi","Gençlik Komitesi","Ekonomi Komitesi"];
+const PEOPLE=["Selim A. · Koordinatör","Fatma Ş. · Bursa","Murat K. · Gençlik","Bursa saha ekibi"];
+const TIERS=[["Herkese açık",C.g],["Üyelere açık",C.b],["Kısıtlı",C.o],["Gizli",C.p],["Çok gizli",C.r]];
+const tier=k=>`<span class="tier" style="background:${TIERS[k-1][1]}">${k} · ${TIERS[k-1][0]}</span>`;
+const LEVELS=[["İhtiyarlar Heyeti","En üst merci ve yüksek hakem. Yönetmeliklerin son onayı ve hassas kararlar."],["Delegeler Kurultayı ve Meclis","Her 60 kişiye 1 delege; kural ve yönetmelik çalışması."],["Denetim ve Seçim Kurulu","Seçimlerin yürütülmesi, fon ve kayıt denetimi."],["Uluslararası Koordinasyon Merkezi","Bursa/İnegöl, Moskova, Tiflis ve diaspora düğümleri. Üye tasdiki, çağrı ve arşiv erişimi."],["Uzmanlık Komiteleri","Hukuk, ekonomi, tarih, eğitim, sağlık, kültür, gençlik, kadın, spor."],["Din İşleri Kurulu","Diyanet ile iş birliği; imamlar, dini eğitim, bayram, cenaze ve hac işleri."],["Ekonomi ve Kooperatifler","Kalkınma fonu, sosyal rezerv, faizsiz destek ve kooperatifler."],["Dijital Kale ve Arşiv","Belge, fotoğraf ve tanıklık arşivi; anma arşivi (1828, 1944, 1989)."],["Ahıska Türk Halkı ve Koruyucular","Tüm üyeler, bölgesel koruyucular ve temsilcilikler."]];
+
+const D={
+ cases:[
+  {no:"BSV-2026-0150",t:"Oturma izni için hukuki danışma",ty:"Hukuki danışma",st:0,u:"",who:"Kemal Yıldız",h:[{at:"28 Kas 11:20",by:"Kemal Yıldız",w:"Başvuru alındı"}]},
+  {no:"BSV-2026-0142",t:"Bursa kültür atölyesi",ty:"Etkinlik önerisi",st:1,u:"Kültür Komitesi",who:DEMO.n,h:[{at:"21 Kas 10:02",by:DEMO.n,w:"Başvuru alındı"},{at:"23 Kas 09:12",by:"Selim A.",w:"Kültür Komitesine yönlendirildi",y:"Kültür etkinliği; komitenin görüşü gerekli."}]},
+  {no:"BSV-2026-0155",t:"Gençlik semineri için salon desteği",ty:"Etkinlik önerisi",st:3,u:"Gençlik Komitesi",who:"Leyla Aslan",sor:"Murat K. · Gençlik",h:[{at:"12 Kas",by:"Leyla Aslan",w:"Başvuru alındı"},{at:"13 Kas",by:"Emre K.",w:"Gençlik Komitesine yönlendirildi"},{at:"19 Kas",by:"Gençlik Komitesi",w:"Karar: Kabul",y:"Bütçe uygun, salon Almatı Temsilciliğinden."},{at:"20 Kas",by:"Emre K.",w:"Uygulamaya alındı · sorumlu Murat K."}]},
+  {no:"BSV-2026-0118",t:"Üniversite dil desteği",ty:"Eğitim desteği",st:4,u:"Eğitim Komitesi",who:DEMO.n,res:"Kabul",h:[{at:"2 Eki",by:DEMO.n,w:"Başvuru alındı"},{at:"10 Eki",by:"Eğitim Komitesi",w:"Karar: Kabul",y:"Kontenjan uygun."},{at:"12 Eki",by:"Eğitim Komitesi",w:"Tamamlandı",y:"Sonuç yazısı Belgelerim'e eklendi."}]}],
+ pending:[{n:"Kemal Yıldız",w:"Almatı",k:"Aspinza",d:"27 Kas",tanik:"Murat K. onayladı",ok:true},{n:"Zeynep Çelik",w:"İstanbul",k:"Ahıska",d:"28 Kas",tanik:"",ok:false}],
+ members:[["Murat Karahan","Bursa","Adigön","Öğretmen"],["Fatma Şahin","Bursa","Ahılkelek","Hemşire"],["Leyla Aslan","Almatı","Adigön","Öğrenci"],["Emre Kaya","Dayton","Adigön","Öğrenci"],["Kemal Yıldız","Almatı","Aspinza","Esnaf"]],
+ news:[{t:"Kış dönemi etkinlik takvimi yayınlandı",d:"Dün",by:"Genel Merkez",x:"Aralık–Şubat etkinlikleri Etkinlikler sayfasında. Kayıtlar uygulamadan alınır."},{t:"Meclis Kasım toplantısı gündemi",d:"25 Kas",by:"Meclis",x:"Toplantı 28 Kasım 14:00'te. Gündem: üyelik süresi, komite çalışma usulü."}],
+ events:[{t:"Mentor Buluşması",d:"7 Ara",w:"Bursa",n:24,max:40,in:true},{t:"Yerel Kültür Buluşması",d:"14 Ara",w:"İstanbul",n:12,max:60},{t:"Gençlik semineri",d:"20 Ara",w:"Almatı",n:30,max:80}],
+ posts:[
+  {id:1,by:"Leyla Aslan",w:"Almatı",k:"Adigön",c:"Buradayım",at:"10 dk önce",x:"Merhaba! Almatı'dan katıldım. Kütüğüm Adigön. Adigön kütüklüler nerelerde?",lk:14,cm:[["Murat Karahan","Hoş geldin! Bursa'da da çok Adigönlü var."]]},
+  {id:2,by:"Kemal Yıldız",w:"Almatı",k:"Aspinza",c:"Soru-cevap",at:"1 saat önce",x:"Türkiye'de oturma izni için başvuran oldu mu? Hangi belgeler istendi?",lk:6,cm:[["Zeynep Çelik","Hukuk Komitesine başvuru yapın, ücretsiz danışma veriyorlar."]]},
+  {id:3,by:"Bursa Temsilciliği",w:"Bursa",k:"",c:"Etkinlik",at:"Dün",x:"Mentor Buluşması için 16 yer kaldı. Gençlerimizi bekliyoruz.",lk:31,cm:[],img:"Mentor Buluşması afişi",off:1},
+  {id:4,by:"Fatma Şahin",w:"Bursa",k:"Ahılkelek",c:"Buradayım",at:"2 gün önce",x:"Bursa'ya yeni taşındım, hemşireyim. Sağlık konusunda yardım isteyen olursa yazabilir.",lk:22,cm:[]}],
+ access:[{id:1,who:"Emre Kaya",doc:"1944 sürgün belgeleri",k:3,why:"Üniversite araştırması, aile tarihi",st:"Bekliyor"},{id:2,who:"Murat Karahan",doc:"Heyet kapalı oturum tutanağı",k:5,why:"Aile meselesi",st:"Bekliyor"}],
+ jobs:[["Berber kalfası aranıyor","İnegöl · tam zamanlı"],["Şoför","Almatı · lojistik"],["Muhasebe stajyeri","İstanbul · yarı zamanlı"]],
+ ideas:[["Berber dükkânı","Bursa / İnegöl · Kütük: Adigön","Kurs bitti; kira ve koltuk lazım",120000,48000],["Terzi atölyesi","Almatı · Kütük: Aspinza","Dikiş makinesi ve kumaş",65000,52000],["Arıcılık","Krasnodar · Kütük: Ahılkelek","30 kovan ve ekipman",90000,18000]],
+ log:[["Dün 17:05","Selim A.","Mentor Buluşması etkinliğini yayınladı"],["23 Kas 09:12","Selim A.","BSV-2026-0142 → Kültür Komitesi"]],
+ kasa:{in:[["Bağışlar",298000],["Aidatlar",142200],["Hibeler",46000]],out:[["Yardımlar",214500],["Faturalar ve kira",61300],["Eğitim ve burs",58000],["Etkinlikler",49950]],tx:[["Kış yardımı: 100 aileye gıda kolisi","Bursa · 24 Kas",-185000],["Kasım aidatları","Tüm temsilcilikler",38400],["Burs ödemesi: 12 öğrenci","Eğitim Komitesi · 15 Kas",-36000],["Elektrik ve su","Bursa Temsilciliği · 20 Kas",-4860]]},
+};
+const docs=()=>[["Üyelik belgesi","2026 · QR doğrulamalı",[["Ad Soyad",ME.n],["Üye no",ME.no],["Bölge",ME.ik],["Tarih","3 Ocak 2026"]]],["Dil desteği sonuç yazısı","BSV-2026-0118 · 12 Eki",[["Başvuru","BSV-2026-0118"],["Sonuç","Kabul edildi"],["Karar veren","Eğitim Komitesi"]]]].slice(0,ME.demo?2:1);
+const OFFICES=[["Bursa Temsilciliği","İnegöl · hafta içi 10:00–18:00","bursa@ahiskaarsiv.demo",true],["İstanbul Temsilciliği","Fatih · hafta içi 10:00–17:00","istanbul@ahiskaarsiv.demo",true],["Almatı Temsilciliği","Sal–Cmt 11:00–19:00","almati@ahiskaarsiv.demo",false]];
+const ARCH=[["Meclis kararları 2024–2026","31 karar",1],["Ahıska Türk köyleri fotoğraf koleksiyonu","86 fotoğraf",2],["1944 sürgün belgeleri (taranmış)","42 belge",3],["Kişisel tanıklık kayıtları","18 kayıt",4],["Heyet kapalı oturum tutanakları","9 tutanak",5]];
+
+const P={m:{cur:"home",sel:{},dir:"",sheet:null,f:{}},g:{cur:"inbox",sel:{},dir:"",sheet:null,f:{}}};
+const ST={ls:0,rs:0,pin:"",pick:null,sent:null,vis:1,big:false,ev:{},dir:"Tümü",ff:"Açık",mf:"Tasdik bekleyen",aud:["Tüm üyeler"],shown:"m",tanik:null,tq:"",fc:"Tümü",liked:{},here:false,dz:"Destek bekleyenler",kz:"Bu ay",voted:null,pay:{aidat:false},bag:500,lv:0,lt:"Paylaşımlar",acc:{}};
+const A={m:{},g:{}};
+const def=(ph,id,t,tab,parent,b,o={})=>{A[ph][id]=Object.assign({id,t,tab,parent,b},o);};
+const TABS={m:[["home","home","Ana sayfa"],["feed","chat","Topluluk"],["card","qr","Kartım"],["org","org","Kurum"],["me","user","Profil"]],g:[["inbox","inbox","İşlerim"],["files","folder","Dosyalar"],["create","plus","Yeni"],["members","people","Üyeler"],["acct","user","Hesabım"]]};
+const depth=(ph,id)=>{let n=0,s=A[ph][id];while(s&&s.parent){n++;s=A[ph][s.parent];}return n;};
+const chain=(ph,id)=>{const c=[];let s=A[ph][id];while(s){c.unshift(s);s=s.parent?A[ph][s.parent]:null;}return c;};
+const myCases=()=>D.cases.filter(c=>c.who===ME.n);
+const signedIn=()=>!!(ACC&&ACC.apps.arsiv);
+const caseOf=no=>D.cases.find(c=>c.no===no);
+const spill=(c,lab)=>`<span class="pill ${c.res==="Ret"?"sr":"s"+c.st}">${c.res==="Ret"&&c.st===4?"Olumsuz":(lab||STG)[c.st]}</span>`;
+const prog=n=>`<div class="prog">${STG.map((_,i)=>`<span class="${i<=n?"on":""}"></span>`).join("")}</div>`;
+const lrow=(go,sel,icn,col,t,s)=>`<button class="row" data-go="${go}"${sel!==null&&sel!==undefined?` data-sel="${esc(sel)}"`:""}>${ic(icn,col)}<span class="t"><b>${t}</b>${s?`<span>${s}</span>`:""}</span><span class="chev">›</span></button>`;
+const mCase=c=>`<button class="row" data-go="case" data-sel="${esc(c.no)}">${ic("doc",C.b)}<span class="t"><b>${esc(c.t)}</b><span>${esc(c.no)}</span>${c.ask?`<em>Sizden ek bilgi isteniyor</em>`:""}${prog(c.st)}</span>${spill(c,MSTG)}</button>`;
+const gCase=c=>`<button class="row" data-go="file" data-sel="${esc(c.no)}">${ic(["inbox","route","gavel","play","check"][c.st],[C.b,C.o,C.p,C.t,C.g][c.st])}<span class="t"><b>${esc(c.t)}</b><span>${esc(c.no)} · ${esc(c.who)}</span>${c.st<4?`<em>Sırada: ${c.ask?"Üyenin yanıtı":NEXT[c.st]}${c.u&&c.st>0?" · "+esc(c.u):""}</em>`:""}</span>${spill(c)}</button>`;
+const qr=seed=>{let s=`<svg class="qrsvg" viewBox="0 0 25 25" aria-label="Örnek QR kod"><rect width="25" height="25" fill="#fff"/>`,x=seed*7919+13;const fin=(r,c)=>{for(const[R,K]of[[0,0],[0,18],[18,0]]){const a=r-R,b=c-K;if(a>=0&&a<7&&b>=0&&b<7)return(a===0||a===6||b===0||b===6||(a>=2&&a<=4&&b>=2&&b<=4))?1:0;if(a>=-1&&a<=7&&b>=-1&&b<=7)return 0;}return -1;};for(let r=0;r<25;r++)for(let c=0;c<25;c++){x=(x*1103515245+12345)&0x7fffffff;let v=fin(r,c);if(v<0)v=(x>>16)&1;if(v)s+=`<rect x="${c}" y="${r}" width="1.02" height="1.02" fill="#0c1c30"/>`;}return s+"</svg>";};
+const keypad=()=>`<div class="pins">${[0,1,2,3].map(i=>`<span class="${i<ST.pin.length?"on":""}"></span>`).join("")}</div><div class="keys">${["1","2","3","4","5","6","7","8","9","","0","⌫"].map(k=>k?`<button class="key" data-key="${k}" aria-label="${k==="⌫"?"Sil":k}">${k==="⌫"?sv("del"):k}</button>`:"<span></span>").join("")}</div>`;
+const fld=(ph,id,l,p2,type="text")=>`<label class="fl" for="${ph}-${id}">${l}</label><input class="in" id="${ph}-${id}" data-f="${id}" type="${type}" placeholder="${p2}" value="${esc(P[ph].f[id]||"")}">`;
+const area=(ph,id,l,p2)=>`<label class="fl" for="${ph}-${id}">${l}</label><textarea class="in" id="${ph}-${id}" data-f="${id}" placeholder="${p2}">${esc(P[ph].f[id]||"")}</textarea>`;
+const mcIn=()=>`<div class="r"><small>Ahıska Arşiv üye kartı</small>${seal()}</div><div class="who">${av(ME.n)}<span><b>${ME.n}</b><span class="kut">${ME.kut}</span></span></div><div class="r"><span class="no">${ME.no}</span><small>${ME.ik}</small></div>`;
+const timeline=c=>`<div class="tl">${c.h.map(x=>`<div><b>${esc(x.w)}</b><small>${esc(x.at)} · ${esc(x.by)}</small>${x.y?`<q>${esc(x.y)}</q>`:""}</div>`).join("")}</div>`;
+const step5=(c,lab)=>`<div class="step5">${lab.map((s,i)=>`<div class="${i<=c.st?"on":""}${i===c.st?" cur":""}">${s}</div>`).join("")}</div>`;
+const allMem=()=>[[ME.n,ME.sehir,ME.vil,ME.demo?"Öğretmen":"Yeni üye"],...D.members.filter(m=>m[0]!==ME.n)];
+const postCard=p=>`<div class="post"><div class="ph">${p.off?`<span class="ava a5">${sv("org")}</span>`:av(p.by)}<div style="flex:1"><b>${esc(p.by)}</b><small>${esc(p.w)}${p.k?" · Kütük: "+esc(p.k):""} · ${esc(p.at)}</small></div><span class="ptag${p.c==="Buradayım"?" hi":""}">${esc(p.c)}</span></div><div>${esc(p.x)}</div>${p.img?`<div class="mtile">${esc(p.img)}</div>`:""}<div class="acts"><button data-like="${p.id}" aria-label="Beğen" aria-pressed="${!!ST.liked[p.id]}" class="${ST.liked[p.id]?"on":""}">${sv("heart")}${p.lk+(ST.liked[p.id]?1:0)}</button><button data-go="post" data-sel="${p.id}">${sv("chat")}${p.cm.length} yorum</button>${p.c==="Buradayım"&&p.by!==ME.n?`<button class="hi" data-go="post" data-sel="${p.id}">Hoş geldin de</button>`:""}</div></div>`;
+
+/* ===== member ===== */
+/* Diğer uygulamada oturum açıksa tek dokunuşla giriş */
+const contCard=()=>ACC&&ACC.apps.sosyal?`<button class="acct" data-cont>${av(ACC.n)}<span><b>${ACC.n}</b><small>Ahıska Sosyal Medya’da açık hesap</small></span></button><button class="btn" data-cont>${ACC.n.split(" ")[0]} olarak devam et</button><div class="note" style="text-align:center">ya da başka bir hesap kullanın</div>`:"";
+def("m","welcome","",null,null,()=>`<div class="brand">${seal()}<b>Ahıska Arşiv</b><div class="note">Aile belgeleriniz, başvurularınız ve üyeliğiniz tek yerde.</div></div>${contCard()}<button class="btn${contCard()?" alt":""}" data-go="login" data-ls="0">Giriş yap</button><button class="btn ok" data-go="register" data-rs="0">Üye ol</button>${ACC?`<button class="btn alt" data-go="pin">Şifre ile gir</button>`:""}<div class="note" style="text-align:center">Ahıska Sosyal Medya hesabınız burada da geçerlidir.</div>`,{entry:1,map:"Karşılama"});
+def("m","wait","Tasdik bekleniyor",null,"welcome",()=>`<div class="done">${av(ME.n,"xl")}<b>${ME.n}</b><div class="note">${ME.kut} · ${ME.ik}</div></div><div class="ask"><b>Üyeliğiniz tasdik bekliyor</b><div>${ST.tanik?`${esc(ST.tanik)} kişisine sizi tanıyıp tanımadığı soruldu. Onay verince işlem hızlanır.`:"Koordinasyon Merkezinden bir görevli sizi arayıp kaydınızı teyit edecek."} Tasdik edilince Arşiv kendiliğinden açılır.</div></div><a class="btn te" href="${esc(otherUrl())}" target="ahiska-sosyal">${sv("social")}Bu arada Sosyal Medya’ya geç</a><button class="btn no" data-out>Çıkış yap</button>`,{entry:1});
+def("m","login","Giriş",null,"welcome",()=>{const L=ST.ls,p=`<div class="prog">${[0,1,2].map(i=>`<span class="${i<=L?"on":""}"></span>`).join("")}</div>`,er=ST.err?`<div class="err" role="alert">${ST.err}</div>`:"";
+ if(L===0)return p+`<b class="big2">Telefon numaranız</b><div class="note">Size SMS ile bir kod göndereceğiz.</div>`+fld("m","tel","Telefon","+90 5__ ___ __ __","tel")+er+`<button class="btn" data-lnext>Kod gönder</button><div class="note">Örnek giriş: ${esc(DEMO.n)} hesabı açılır.</div>`;
+ if(L===1)return p+`<b class="big2">Kodu yazın</b><div class="note">${esc(P.m.f.tel)} numarasına SMS gönderdik. Örnek kod hazır yazıldı.</div><input class="in code" data-f="code" id="m-code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" aria-label="SMS kodu" value="${esc(P.m.f.code??"482917")}">`+er+`<button class="btn" data-lnext>Devam</button>`;
+ return p+`<b class="big2">4 haneli şifre belirleyin</b><div class="note">Uygulamayı açarken bunu ya da parmak izinizi kullanırsınız.</div>`+keypad();},{entry:1});
+def("m","pin","Tekrar giriş",null,"welcome",()=>`<div class="done" style="padding-top:0">${av(ME.n,"xl")}<b>Hoş geldiniz, ${ME.ad}</b><div class="note">4 haneli şifrenizi girin</div></div>${keypad()}<button class="btn ok" data-fp>Parmak izi ile gir</button><button class="btn alt" data-go="forgot">Şifremi unuttum</button>`,{entry:1});
+def("m","forgot","Şifremi unuttum",null,"pin",()=>`<div class="note">Size en kolay geleni seçin.</div><button class="opt" data-go="login" data-ls="0"><span><b>Telefonuma kod gelsin</b><br><span class="note">SMS ile yeni şifre</span></span><span>›</span></button><button class="opt" data-toast="Kayıtlı yakınınıza onay isteği gitti"><span><b>Yakınım onaylasın</b><br><span class="note">Kayıtlı yakınınızın onayı istenir</span></span><span>›</span></button><button class="opt" data-toast="Temsilcilik adresleri Kurum sekmesinde"><span><b>Temsilciliğe gideyim</b><br><span class="note">Görevli yüz yüze yardımcı olur</span></span><span>›</span></button>`,{entry:1});
+const RS=["Kişisel bilgiler","İkamet ve kütük","Sizi tanıyan","Tanıtım ve onaylar"];
+def("m","register","Üye kaydı",null,"welcome",()=>{const R=ST.rs;
+ let b="";
+ if(R===0)b=fld("m","ad","Ad Soyad","Örn. Leyla Aksoy")+fld("m","dt","Doğum tarihi","","date")+fld("m","rtel","Telefon","+90 5__ ___ __ __","tel");
+ if(R===1)b=fld("m","sehir","Ülke / şehir","Örn. Türkiye / Bursa")+`<label class="fl" for="m-bolge">Kütük bölgesi</label><select class="in" id="m-bolge" data-f="bolge">${["Seçin","Ahıska","Adigön","Aspinza","Ahılkelek","Bilmiyorum"].map(o=>`<option${P.m.f.bolge===o?" selected":""}>${o}</option>`).join("")}</select>`+fld("m","koy","Kütük köyü","Köyün adı")+fld("m","sulale","Sülale / aile lakabı (isteğe bağlı)","Örn. …oğulları")+fld("m","anne","Anne adı (hesap kurtarma için, gizli)","Yalnızca görevli görür");
+ if(R===2){const q=ST.tq.toLowerCase(),L=allMem().filter(m=>!q||m[0].toLowerCase().includes(q)).slice(0,4);b=`<b class="big2">Sizi tanıyan bir üye var mı?</b><div class="info">İsteğe bağlı. Seçtiğiniz kişiye “Bu kişiyi tanıyor musunuz?” diye sorarız. Onay verirse kaydınız daha hızlı tasdik edilir. Tanıdığınız yoksa sorun değil; görevli sizi arayıp teyit eder.</div><label class="fl" for="m-tq">Üye ara</label><input class="in" id="m-tq" data-tq placeholder="İsim yazın" value="${esc(ST.tq)}">${L.map(m=>`<button class="opt" data-tanik="${esc(m[0])}" aria-pressed="${ST.tanik===m[0]}"><span><b>${esc(m[0])}</b><br><span class="note">${esc(m[1])} · Kütük: ${esc(m[2])}</span></span><span>${ST.tanik===m[0]?sv("tick"):""}</span></button>`).join("")}<button class="opt" data-tanik="" aria-pressed="${ST.tanik===""}"><span>Tanıdığım yok, görevli arasın</span><span>${ST.tanik===""?sv("tick"):""}</span></button>`;}
+ if(R===3)b=fld("m","meslek","Meslek","Örn. öğretmen")+area("m","hakk","Kendinizi kısaca tanıtın","Kim olduğunuzu ve nasıl katkı vermek istediğinizi yazın")+["Aydınlatma metnini okudum","Bilgilerimin üyelik işlemleri için işlenmesini kabul ediyorum","Kütük ve memleket bilgilerimin işlenmesine açık rıza veriyorum","Duyurular bana SMS ile gelsin"].map((t,i)=>`<label class="note" style="display:flex;gap:8px"><input type="checkbox" id="m-c${i}"> ${t}</label>`).join("");
+ if(ST.err)b+=`<div class="err" role="alert">${ST.err}</div>`;
+ return `<div class="prog">${RS.map((_,i)=>`<span class="${i<=R?"on":""}"></span>`).join("")}</div><div class="note">Adım ${R+1}/4 · ${RS[R]}</div>`+b+`<div class="two">${R?`<button class="btn alt" data-rprev>Geri</button>`:"<span></span>"}<button class="btn${R===3?" ok":""}" data-rnext>${R===3?"Kaydı gönder":R===2&&ST.tanik===null?"Atla":"Devam"}</button></div>`;},{entry:1});
+
+def("m","home","Ana sayfa","home",null,()=>{const open=myCases().filter(c=>c.st<4);return `<button class="mcard" data-tab="card">${mcIn()}</button>
+ <div class="quick"><button class="qa" data-go="archive">${ic("archive",C.b)}Arşiv</button><button class="qa" data-go="docs">${ic("doc",C.g)}Belgelerim</button><button class="qa" data-go="new">${ic("plus",C.r)}Başvur</button><button class="qa" data-go="pay">${ic("coin",C.o)}Aidat, bağış</button><button class="qa" data-go="events">${ic("cal",C.p)}Etkinlikler</button><button class="qa" data-go="dir">${ic("people",C.k)}Rehber</button><button class="qa" data-go="offices">${ic("chat",C.t)}İletişim</button><a class="qa" href="${esc(otherUrl())}" target="ahiska-sosyal">${ic("social",C.d)}Sosyal medya</a></div>
+ <div class="card"><h4>Başvurularım <button data-go="cases">Tümü</button></h4>${open.length?open.map(mCase).join(""):`<div class="empty">Devam eden başvurunuz yok.</div>`}</div>
+ <div class="card"><h4>Toplulukta yeni <button data-tab="feed">Tümü</button></h4>${D.posts.slice(0,2).map(p=>`<button class="row" data-go="post" data-sel="${p.id}">${p.off?`<span class="ava a5">${sv("org")}</span>`:av(p.by)}<span class="t"><b>${esc(p.by)}</b><span>${esc(p.x.slice(0,60))}${p.x.length>60?"…":""}</span></span><span class="chev">›</span></button>`).join("")}</div>
+ <div class="card"><h4>Duyurular <button data-go="news">Tümü</button></h4>${D.news.slice(0,2).map((n,i)=>lrow("newsd",i,"mega",C.g,esc(n.t),`${esc(n.by)} · ${esc(n.d)}`)).join("")}</div>
+ <button class="row card" data-go="muhasebe" >${ic("coin",C.o)}<span class="t"><b>Şeffaf hesap</b><span>Bu ay ${tl0(214500)} yardım gönderildi</span></span><span class="chev">›</span></button>`;});
+def("m","cases","Başvurularım","home","home",()=>`<button class="btn" data-go="new">Yeni başvuru</button><div class="card">${myCases().map(mCase).join("")||`<div class="empty">Henüz başvurunuz yok.</div>`}</div>`);
+def("m","case","Başvuru","home","cases",()=>{const c=caseOf(P.m.sel.case)||myCases()[0];if(!c)return `<div class="empty">Henüz başvurunuz yok.</div>`;return `<div class="card"><b style="font-size:17px">${esc(c.t)}</b><div class="note">${esc(c.no)} · ${esc(c.ty)}${c.u?" · "+esc(c.u):""}</div>${step5(c,MSTG)}</div>${c.ask?`<div class="ask"><b>Sizden ek bilgi isteniyor</b><div>${esc(c.ask)}</div><button class="btn" data-sheet="reply">Yanıtla</button></div>`:""}<div class="card"><h4>Geçmiş</h4>${timeline(c)}</div><div class="two"><button class="btn" data-sheet="reply">Mesaj yaz</button><button class="btn te" data-toast="Belge ekleme açılır">Belge ekle</button></div>`;});
+def("m","new","Yeni başvuru","home","cases",()=>{if(ST.sent)return `<div class="done"><div class="ok">${sv("tick")}</div><b>Başvurunuz alındı</b><div class="note">Numaranız: ${esc(ST.sent)}<br>Durumunu Başvurularım sayfasından izleyebilirsiniz.</div><button class="btn" data-go="case" data-sel="${esc(ST.sent)}">Başvuruyu aç</button></div>`;
+ return `<div class="note">Ne için başvuruyorsunuz?</div>`+["Etkinlik önerisi","Eğitim desteği","Hukuki danışma","Ekonomik destek","Belge talebi","Arşiv katkısı","Diğer"].map(o=>`<button class="opt" data-pick="${o}" aria-pressed="${ST.pick===o}">${o}<span>${ST.pick===o?sv("tick"):""}</span></button>`).join("")+area("m","nmsg","Açıklama","Talebinizi birkaç cümleyle yazın")+`<div class="two"><button class="btn te" data-toast="Dosya seçme açılır">Belge ekle</button><button class="btn" data-send>Gönder</button></div>`;});
+def("m","muhasebe","Şeffaf hesap","home","home",()=>{const k=D.kasa,f=ST.kz==="Bu ay"?1:9.6,bars=L=>{const mx=Math.max(...L.map(x=>x[1]));return L.map(([n,v])=>`<div class="bl"><div class="bh"><span>${n}</span><b>${tl0(v*f)}</b></div><div class="bt"><i style="width:${v/mx*100}%"></i></div></div>`).join("");};const ti=k.in.reduce((a,x)=>a+x[1],0),to=k.out.reduce((a,x)=>a+x[1],0);return `<div class="chips">${["Bu ay","2026"].map(p=>`<button class="chip${ST.kz===p?" on":""}" data-kz="${p}">${p}</button>`).join("")}</div><div class="kpis money"><div class="kpi"><small>Gelen</small><b style="font-size:19px">${tl0(ti*f)}</b></div><div class="kpi"><small>Giden</small><b style="font-size:19px">${tl0(to*f)}</b></div></div><div class="card"><h4>Para nereye gitti</h4>${bars(k.out)}</div><div class="card"><h4>Nereden geldi</h4>${bars(k.in)}</div><div class="card"><h4>Son hareketler</h4>${k.tx.map(([t,s,v])=>`<div class="row"><span class="t"><b>${t}</b><span>${s}</span></span><b style="white-space:nowrap;color:${v<0?"var(--ink)":"var(--mint)"}">${v<0?"−":"+"}${tl0(Math.abs(v))}</b></div>`).join("")}</div><div class="note">Tüm üyeler görür. Denetim Kurulu onaylar; yardım alanların adları gösterilmez.</div><button class="btn am" data-go="pay">Bağış yap</button>`;});
+
+def("m","feed","Topluluk","feed",null,()=>{const cats=["Tümü","Buradayım","Soru-cevap","Etkinlik"];const L=D.posts.filter(p=>ST.fc==="Tümü"||p.c===ST.fc);return `${ST.here?"":`<div class="here"><b>Buradayım de</b><div class="note">Topluluğa nereden katıldığınızı ve kütüğünüzü paylaşın; hemşerileriniz sizi bulsun.</div><button class="btn" data-sheet="here">Buradayım</button></div>`}<button class="opt" data-sheet="newpost"><span class="note">Bir şey paylaşın ya da soru sorun…</span>${sv("pen")}</button><div class="chips">${cats.map(c=>`<button class="chip${ST.fc===c?" on":""}" data-fc="${c}">${c}</button>`).join("")}</div>${L.map(postCard).join("")||`<div class="empty">Bu başlıkta paylaşım yok.</div>`}<div class="note">Paylaşımlar yalnızca tasdikli üyelere görünür. Uygunsuz paylaşımı görevliler kaldırabilir.</div>`;});
+def("m","post","Paylaşım","feed","feed",()=>{const p=D.posts.find(x=>x.id===P.m.sel.post)||D.posts[0];return postCard(p)+`<div class="card"><h4>Yorumlar</h4>${p.cm.length?p.cm.map(([b,x])=>`<div class="row" style="align-items:flex-start">${av(b,"s")}<span class="t"><b style="font-size:14px">${esc(b)}</b><span class="said">${esc(x)}</span></span></div>`).join(""):`<div class="empty">İlk yorumu siz yazın.</div>`}</div>`+area("m","cmt","Yorum yaz",p.c==="Buradayım"?"Örn. Hoş geldin!":"Yorumunuz")+`<button class="btn" data-comment="${p.id}">Gönder</button>`;});
+
+def("m","card","Üye kartım","card",null,()=>`<div class="mcard">${mcIn()}</div><div class="card" style="text-align:center">${qr(3)}<div class="note">Etkinlik girişinde, temsilcilikte ya da belge alırken gösterin. Geçerlilik: 31 Aralık 2026</div></div><button class="btn alt" data-toast="Kod yenilendi">Kodu yenile</button>`);
+
+def("m","org","Kurum","org",null,()=>`<div class="mcard"><div class="r"><small>Ahıska Arşiv · Ahıska Türkleri</small>${seal()}</div><b>Genel Merkez</b><small>Eğitim, kültürel miras, dayanışma ve temsilciliklerin koordinasyonu</small></div><div class="card">${lrow("pyramid",null,"people",C.p,"Kurul şeması","Dokuz kademe, en üstte İhtiyarlar Heyeti")}${lrow("news",null,"mega",C.g,"Duyurular","Genel Merkez ve temsilciliklerden")}${lrow("events",null,"cal",C.g,"Etkinlikler","Takvim ve kayıt")}${lrow("vote",null,"vote",C.r,"Seçimler","Delege seçimi")}${lrow("archive",null,"archive",C.b,"Arşiv","Yazılı, fotoğraf, video, ses")}${lrow("dayanisma",null,"heart",C.r,"Ekonomik dayanışma","Faizsiz destek ve iş ilanları")}${lrow("offices",null,"pin",C.o,"Temsilcilikler ve iletişim","Adres, saat, e-posta")}${lrow("dir",null,"people",C.t,"Üye rehberi","Hemşeriler ve üyeler")}</div>`);
+def("m","pyramid","Kurul şeması","org","org",()=>`<div class="note">Ahıska Arşiv yönetim şeması. Bir kademeye dokunun.</div><div class="pyr">${LEVELS.map((l,i)=>`<button class="lvl" data-go="level" data-sel="${i}" style="width:${Math.round(46+i*54/(LEVELS.length-1))}%"><span class="ln">${i+1}</span><span>${l[0]}</span></button>`).join("")}</div><div class="note">En üstte İhtiyarlar Heyeti, en altta tüm Ahıska Türk halkı. Kademeler sizinle birlikte netleşecek.</div>`);
+def("m","level","Kademe","org","pyramid",()=>{const i=P.m.sel.level||0,[n,d]=LEVELS[i];const tabs=["Paylaşımlar","Üyeler","Belgeler"];let c="";
+ if(ST.lt==="Paylaşımlar")c=[["Kasım toplantısı yapıldı","2 gün önce"],["Çalışma esasları güncellendi","1 hafta önce"]].map(([t,w])=>`<div class="post"><div class="ph"><span class="ava s a2">${i+1}</span><div><b>${n}</b><small>${w}</small></div></div><div>${t}</div></div>`).join("");
+ if(ST.lt==="Üyeler")c=`<div class="card">${[["Başkan","Örnek Üye 1"],["Sekreter","Örnek Üye 2"],["Üye","Örnek Üye 3"]].map(([r,p])=>`<div class="row">${ic("user",C.p)}<span class="t"><b>${p}</b><span>${r}</span></span></div>`).join("")}</div>`;
+ if(ST.lt==="Belgeler")c=`<div class="card">${[["Çalışma esasları","PDF · 2026"],["Son toplantı tutanağı","PDF · 28 Kas"]].map(([t,s])=>`<div class="row">${ic("doc",C.t)}<span class="t"><b>${t}</b><span>${s}</span></span></div>`).join("")}</div>`;
+ return `<div class="mcard"><div class="r"><small>Kademe ${i+1} / ${LEVELS.length}</small>${seal()}</div><b>${n}</b><small>${d}</small></div><div class="chips">${tabs.map(t=>`<button class="chip${ST.lt===t?" on":""}" data-lt="${t}">${t}</button>`).join("")}</div>`+c+(i===7?`<button class="btn alt" data-go="archive">Arşive git</button>`:"");});
+def("m","news","Duyurular","org","org",()=>`<div class="card">${D.news.map((n,i)=>lrow("newsd",i,"mega",C.g,esc(n.t),`${esc(n.by)} · ${esc(n.d)}`)).join("")}</div><div class="note">Duyurular yalnızca izin verdiğiniz yoldan gelir.</div>`);
+def("m","newsd","Duyuru","org","news",()=>{const n=D.news[P.m.sel.newsd||0]||D.news[0];return `<div class="card" style="display:grid;gap:6px"><span class="note">${esc(n.by)} · ${esc(n.d)}</span><b style="font-size:18px">${esc(n.t)}</b><div>${esc(n.x)}</div></div>`;});
+def("m","events","Etkinlikler","org","org",()=>`<div class="card">${D.events.map(e=>{const on=e.in||ST.ev[e.t];return `<div class="row">${ic("cal",C.g)}<span class="t"><b>${esc(e.t)}</b><span>${esc(e.d)} · ${esc(e.w)} · ${e.n}/${e.max} kişi</span></span>${on?`<span class="pill s4">Kayıtlı</span>`:`<button class="chip c ok" data-join="${esc(e.t)}">Katıl</button>`}</div>`;}).join("")}</div>`);
+def("m","vote","Seçimler","org","org",()=>`<div class="card"><b style="font-size:17px">Bursa bölgesi delege seçimi</b><div class="note">Her 60 üyeye 1 delege · Oy verme 10–17 Aralık</div></div><div class="card"><h4>Adaylar</h4>${[["Murat Karahan","Öğretmen · Bursa"],["Fatma Şahin","Hemşire · Bursa"],["Selim Arslan","Esnaf · İnegöl"]].map(([n,s])=>`<button class="opt" data-vote="${n}" aria-pressed="${ST.voted===n}" style="margin-bottom:6px"><span><b>${n}</b><br><span class="note">${s}</span></span><span>${ST.voted===n?sv("tick"):""}</span></button>`).join("")}</div>${ST.voted?`<div class="info">Oyunuz kaydedildi. Oyunuz gizlidir; yalnızca oy kullandığınız kayda geçer.</div>`:`<div class="note">Seçimi Denetim ve Seçim Kurulu yürütür.</div>`}`);
+def("m","archive","Arşiv","org","org",()=>`<div class="note">Her belge bir gizlilik kademesindedir. Kısıtlı belgeler için erişim isteyebilir, herkese açık olanları Sosyal Medya’da paylaşabilirsiniz.</div><div class="card">${ARCH.map(([t,s,k],i)=>{const r=ST.acc[i];return `<div class="row">${ic("archive",C.b)}<span class="t"><b>${t}</b><span>${s}</span><div style="margin-top:4px">${tier(k)}</div></span>${k===1?`<a class="ib" style="background:var(--violet)" href="${esc(otherUrl({go:"paylas",text:`Ahıska Arşiv’den: ${t} (${s}). Arşiv bölümünde herkese açık.`}))}" target="ahiska-sosyal" aria-label="${t}: Sosyal Medya’da paylaş" title="Sosyal Medya’da paylaş">${sv("share")}</a>`:""}${k<=2?`<button class="chip c" data-toast="Belge açılır">Aç</button>`:r?`<span class="pill ${r==="Açıldı"?"s4":"s1"}">${r}</span>`:`<button class="chip c am" data-access="${i}">Erişim iste</button>`}</div>`;}).join("")}</div><div class="note">3. kademeyi görevli açar; 4. kademe koordinatör onayı, 5. kademe İhtiyarlar Heyeti kararı ister.</div>`);
+def("m","dayanisma","Ekonomik dayanışma","org","org",()=>{const tabs=["Destek bekleyenler","İş ilanları"];return `<div class="chips">${tabs.map(t=>`<button class="chip${ST.dz===t?" on":""}" data-dz="${t}">${t}</button>`).join("")}</div>`+(ST.dz==="İş ilanları"?`<div class="card">${D.jobs.map(([t,s])=>`<div class="row">${ic("job",C.b)}<span class="t"><b>${t}</b><span>${s}</span></span><button class="chip c ok" data-toast="Başvurunuz iletildi">Başvur</button></div>`).join("")}</div><button class="btn ok" data-toast="İlan formu açılır">İlan ver</button>`:D.ideas.map(([t,k,s,g,got])=>`<div class="post"><div style="display:flex;justify-content:space-between;gap:8px"><b>${t}</b><span class="pill s4">Komite onaylı</span></div><span class="note">${k}</span><div>${s}</div><div class="bt"><i style="width:${Math.round(got/g*100)}%"></i></div><div class="bh"><span>${tl0(got)} karşılandı</span><b>Hedef ${tl0(g)}</b></div><button class="btn pi" data-sheet="support" data-sup="${t}">Destek ol</button></div>`).join(""))+`<button class="btn" data-go="new" data-pick="Ekonomik destek">Destek başvurusu yap</button><div class="note">Faiz yoktur. Başvuruları Ekonomi Komitesi değerlendirir.</div>`;});
+def("m","offices","Temsilcilikler","org","org",()=>`<div class="card">${OFFICES.map(o=>`<div class="row">${ic("pin",C.o)}<span class="t"><b>${o[0]}</b><span>${o[1]}<br>${o[2]}</span></span><span class="pill ${o[3]?"s4":"s1"}">${o[3]?"Açık":"Kapalı"}</span></div>`).join("")}</div><div class="card"><h4>Genel Merkez</h4><div class="note">iletisim@ahiskaarsiv.demo · uyelik@ahiskaarsiv.demo</div></div>`);
+def("m","dir","Üye rehberi","org","org",()=>{const L=allMem().map((m,i)=>[m,i]).filter(([m])=>ST.dir==="Tümü"||m[1]===ST.dir||m[2]===ST.dir);return `<div class="chips">${["Tümü","Adigön","Aspinza","Ahılkelek","Bursa","Almatı"].map(c=>`<button class="chip${ST.dir===c?" on":""}" data-dir="${c}">${c}</button>`).join("")}</div><div class="card">${L.map(([m,i])=>`<button class="row" data-go="member" data-sel="${i}">${av(m[0])}<span class="t"><b>${esc(m[0])}</b><span>Kütük: ${esc(m[2])} · İkamet: ${esc(m[1])}</span></span><span class="chev">›</span></button>`).join("")||`<div class="empty">Bu filtrede üye yok.</div>`}</div><div class="note">Yalnızca rehberde görünmeyi seçen üyeler listelenir.</div>`;});
+def("m","member","Üye","org","dir",()=>{const m=allMem()[P.m.sel.member||0];return `<div class="me">${av(m[0],"xl")}<b>${esc(m[0])}</b><span class="note">Kütük: ${esc(m[2])} · İkamet: ${esc(m[1])} · ${esc(m[3])}</span></div><button class="btn" data-toast="Uygulama içi mesaj açılır">Mesaj gönder</button>`;});
+
+def("m","me","Profil","me",null,()=>`<div class="me">${av(ME.n,"xl")}<b>${ME.n}</b><div class="note">${ME.kut} · ${ME.ik}</div></div><a class="acct" href="${esc(otherUrl())}" target="ahiska-sosyal"><span class="ava a4">${sv("social")}</span><span><b>Ahıska Sosyal Medya</b><small>Aynı hesapla açılır, yeniden giriş gerekmez</small></span><span>${sv("out")}</span></a><div class="card">${lrow("info",null,"user",C.b,"Bilgilerim","")}${lrow("docs",null,"doc",C.t,"Belgelerim","Belge doğrulama dahil")}${lrow("pay",null,"coin",C.o,"Aidat ve bağış",ST.pay.aidat?"2026 aidatı ödendi":"2026 aidatı bekliyor")}${lrow("proxy",null,"people",C.r,"Yakınlarım","Yakınınız adına işlem")}${lrow("perms",null,"lock",C.p,"İzinlerim","Rehber, duyuru kanalları")}${lrow("easy",null,"text",C.o,"Kolay mod","Büyük yazı, sesli okuma")}</div><button class="btn no" data-out>Çıkış yap</button>`);
+def("m","info","Bilgilerim","me","me",()=>`<div class="card"><div class="kv">${[["Ad Soyad",ME.n],["İkamet",ME.ik],["Kütük",ME.vil],["Telefon",ME.tel],...(ME.demo?[["Doğum tarihi","14 Mart 1991"],["Sülale","Örnekoğulları"],["Göç yolu","Özbekistan, Rusya, Türkiye"],["Meslek","Öğretmen"]]:[])].map(([k,v])=>`<span>${k}</span><span>${v}</span>`).join("")}</div></div><button class="btn alt" data-toast="Düzeltme talebi Koordinasyon Merkezine gider">Bilgi düzeltme iste</button>`);
+def("m","docs","Belgelerim","me","me",()=>`<div class="card">${docs().map((d,i)=>lrow("doc",i,"doc",C.t,d[0],d[1])).join("")}</div><button class="btn ok" data-go="verifydoc">Bir belgeyi doğrula</button><button class="btn alt" data-go="new" data-pick="Belge talebi">Yeni belge talep et</button>`);
+def("m","doc","Belge","me","docs",()=>{const d=docs()[P.m.sel.doc||0]||docs()[0];return `<div class="card" style="display:grid;gap:8px"><b style="font-size:17px">${d[0]}</b><div class="kv">${d[2].map(([k,v])=>`<span>${k}</span><span>${v}</span>`).join("")}</div>${qr(7+(P.m.sel.doc||0))}<div class="note" style="text-align:center">QR ile doğrulanabilir</div></div><div class="two"><button class="btn pu" data-toast="Paylaşma seçenekleri açılır">Paylaş</button><button class="btn te" data-toast="PDF olarak kaydedilir">PDF</button></div>`;});
+def("m","verifydoc","Belge doğrula","me","docs",()=>`<div class="card" style="text-align:center">${qr(9)}<div class="note">Belgedeki QR kodu okutun ya da belge numarasını yazın.</div></div>`+fld("m","vno","Belge numarası","AA-BLG-…")+`<button class="btn ok" data-toast="Belge geçerli · Üyelik belgesi · ${ME.n}">Doğrula</button>`);
+def("m","pay","Aidat ve bağış","me","me",()=>`<div class="card"><h4>2026 yıllık aidat <span class="pill ${ST.pay.aidat?"s4":"s1"}">${ST.pay.aidat?"Ödendi":"Bekliyor"}</span></h4><div class="note">Bursa Temsilciliği · 1.200 ₺</div>${ST.pay.aidat?"":`<button class="btn ok" style="margin-top:10px" data-sheet="payaidat">Öde</button>`}</div><div class="card"><h4>Bağış</h4><div class="chips wrap">${[250,500,1000,2500].map(v=>`<button class="chip${ST.bag===v?" on":""}" data-bag="${v}">${tl0(v)}</button>`).join("")}</div><div class="note" style="margin:8px 0">Kış yardımı kampanyası</div><button class="btn am" data-sheet="paybag">${tl0(ST.bag)} bağışla</button></div><button class="btn alt" data-go="muhasebe">Paranın nereye gittiğini görün</button><div class="note">Ödemeler her ülkede kullanılan ödeme sistemleriyle alınır.</div>`);
+def("m","proxy","Yakınlarım","me","me",()=>`<div class="note">Yaşlı ya da uygulamayı kullanamayan bir yakınınız adına işlem yapabilirsiniz.</div><div class="card">${(ME.demo?[["Hasan Demir","Babam · 78 yaş"],["Gülizar Demir","Annem · 74 yaş"]]:[]).map(([n,r])=>`<div class="row">${av(n)}<span class="t"><b>${n}</b><span>${r} · Kütük: Adigön</span></span><button class="chip c pu" data-go="new" data-pick="Diğer">Adına başvur</button></div>`).join("")||`<div class="empty">Henüz yakın eklemediniz.</div>`}</div><div class="info">Her işlem “${ME.n}, yakını adına” diye kaydedilir. Yakınınız ya da Koordinasyon Merkezi bu yetkiyi istediği zaman kaldırabilir.</div><button class="btn ok" data-toast="Yakınınıza onay isteği gitti; Koordinasyon Merkezi tasdik edecek">Yakın ekle</button>`);
+def("m","perms","İzinlerim","me","me",()=>`<div class="card"><h4>Rehberde nasıl görüneyim?</h4>${["Rehberde görünmeyeyim","Adım, şehrim ve kütüğüm görünsün","Telefonum da görünsün"].map((o,i)=>`<button class="opt" data-vis="${i}" aria-pressed="${ST.vis===i}" style="margin-bottom:6px">${o}<span>${ST.vis===i?sv("tick"):""}</span></button>`).join("")}</div><div class="card"><h4>Duyurular hangi yoldan gelsin?</h4>${["SMS","E-posta","WhatsApp"].map((t,i)=>`<label class="note" style="display:flex;gap:8px;margin-bottom:6px"><input type="checkbox"${i<1?" checked":""}> ${t}</label>`).join("")}</div><button class="btn ok" data-toast="İzinleriniz kaydedildi">Kaydet</button>`);
+def("m","easy","Kolay mod","me","me",()=>`<div class="note">Yazılar ve düğmeler büyür. Yaşlılar ve gözü az gören üyeler için.</div>${[["Kapalı",false],["Açık",true]].map(([t,v])=>`<button class="opt" data-big="${v?1:0}" aria-pressed="${ST.big===v}">${t}<span>${ST.big===v?sv("tick"):""}</span></button>`).join("")}<button class="btn alt" data-toast="Ekran sesli okunuyor">Ekranı sesli oku</button>`);
+
+/* ===== staff ===== */
+def("g","inbox","İşlerim","inbox",null,()=>{const by=s=>D.cases.filter(c=>c.st===s);const sec=(t,list,empty)=>`<div class="card"><h4>${t} <span class="note">${list.length}</span></h4>${list.length?list.join(""):`<div class="empty">${empty}</div>`}</div>`;const ac=D.access.filter(a=>a.st==="Bekliyor");
+ return `<div class="kpis">${[["Tasdik bekleyen üye",D.pending.length,"members"],["Yönlendirilecek başvuru",by(0).length,"files"],["Arşiv erişim talebi",ac.length,"access"],["Uygulaması süren",by(2).length+by(3).length,"files"]].map(([l,n,g])=>`<button class="kpi${n?" hot":""}" ${g==="access"?'data-go="access"':`data-tab="${g}"`}><b>${n}</b><small>${l}</small></button>`).join("")}</div>`+
+ sec("Sizden bekleyenler",[...D.pending.map((p,i)=>`<button class="row" data-go="verify" data-sel="${i}">${av(p.n)}<span class="t"><b>${esc(p.n)}</b><span>Yeni üye · ${esc(p.w)}</span><em>${p.tanik?"Tanıyan: "+esc(p.tanik):"Tanıyan yok · arayıp teyit et"}</em></span><span class="chev">›</span></button>`),...by(0).map(gCase),...by(2).map(gCase),...ac.map(a=>`<button class="row" data-go="accessd" data-sel="${a.id}">${ic("archive",C.b)}<span class="t"><b>${esc(a.doc)}</b><span>${esc(a.who)}</span><em>Sırada: erişim kararı</em></span>${tier(a.k)}</button>`)],"Bekleyen işiniz yok.")+
+ sec("Komitelerde",by(1).map(gCase),"Komitede bekleyen dosya yok.")+sec("Uygulamada",by(3).map(gCase),"Uygulaması süren iş yok.");});
+def("g","files","Dosyalar","files",null,()=>{const F={"Açık":c=>c.st<4,"Yeni":c=>c.st===0,"Birimde":c=>c.st===1,"Uygulamada":c=>c.st===2||c.st===3,"Tamamlanan":c=>c.st===4};const L=D.cases.filter(F[ST.ff]);return `<div class="chips">${Object.keys(F).map(k=>`<button class="chip${ST.ff===k?" on":""}" data-ff="${k}">${k}</button>`).join("")}</div><div class="card">${L.length?L.map(gCase).join(""):`<div class="empty">Bu filtrede dosya yok.</div>`}</div>`;});
+def("g","file","Dosya","files","files",()=>{const c=caseOf(P.g.sel.file)||D.cases[0];const act=c.st<4?`<div class="card next"><span class="note">Sıradaki adım</span><b>${c.ask?"Üyenin yanıtı bekleniyor":NEXT[c.st]}</b><div class="note" style="margin:4px 0 10px">${["Başvuruyu ilgili temsilcilik ya da komiteye gönderin. Gerekçe yazın; üye başvurusunda görür.","Komitenin görüşüyle kararı gerekçesiyle kaydedin. Ek bilgi de isteyebilirsiniz.","Karar uygulanmadan iş bitmez. Bir sorumlu atayın.","İş bittiğinde sonucu yazın; üye ve arşiv güncellenir."][c.st]}</div>${c.ask?"":`<button class="btn" data-sheet="act">${NEXT[c.st]}</button>`}</div>`:`<div class="card"><b>${c.res==="Ret"?"Olumsuz sonuçlandı":"Tamamlandı"}</b><div class="note">Dosya arşivde; geçmişi değiştirilemez.</div></div>`;
+ return `<div class="card"><b style="font-size:17px">${esc(c.t)}</b><div class="note">${esc(c.no)} · ${esc(c.ty)} · ${esc(c.who)}</div>${c.u?`<div class="note">Birim: ${esc(c.u)}${c.sor?" · Sorumlu: "+esc(c.sor):""}</div>`:""}${step5(c,STG)}</div>`+act+`<div class="card"><h4>Geçmiş ve gerekçeler</h4>${timeline(c)}</div><div class="two"><button class="btn" data-sheet="msg">Üyeye yaz</button><button class="btn te" data-toast="Belge ekleme açılır">Belge ekle</button></div>`;});
+def("g","access","Arşiv erişim talepleri","files","files",()=>`<div class="card">${D.access.map(a=>`<button class="row" data-go="accessd" data-sel="${a.id}">${ic("archive",C.b)}<span class="t"><b>${esc(a.doc)}</b><span>${esc(a.who)} · ${esc(a.st)}</span></span>${tier(a.k)}</button>`).join("")}</div><div class="note">Operatör en fazla 3. kademeyi açar. 4. kademe koordinatör, 5. kademe İhtiyarlar Heyeti kararıdır.</div>`);
+def("g","accessd","Erişim talebi","files","access",()=>{const a=D.access.find(x=>x.id===P.g.sel.accessd)||D.access[0];const done=a.st!=="Bekliyor";return `<div class="card" style="display:grid;gap:6px"><b style="font-size:17px">${esc(a.doc)}</b><div>${tier(a.k)}</div><div class="note">İsteyen: ${esc(a.who)} · Gerekçe: ${esc(a.why)}</div></div>`+(done?`<div class="info">${esc(a.st)}</div>`:a.k<=3?`<div class="info">Bu kademeye siz erişim verebilirsiniz. Belge 7 gün, yalnızca uygulama içinde, kişinin adı filigranla görünür.</div><div class="two"><button class="btn no" data-accdo="red">Reddet</button><button class="btn ok" data-accdo="ok">7 gün aç</button></div>`:`<div class="ask"><b>Yetkiniz yok</b><div>${a.k===4?"Bu kademeyi koordinatör onaylar.":"Bu belgeye yalnızca İhtiyarlar Heyeti karar verir. İçeriği siz de göremezsiniz."}</div></div><div class="two"><button class="btn no" data-accdo="red">Reddet</button><button class="btn" data-accdo="up">${a.k===4?"Koordinatöre gönder":"Heyete gönder"}</button></div>`);});
+def("g","create","Yeni","create",null,()=>`<div class="note">Ne yayınlamak istiyorsunuz?</div><button class="opt" data-go="ann">${ic("mega",C.g)}<span style="flex:1"><b>Duyuru</b><br><span class="note">Üyelerin ana sayfasında görünür</span></span><span>›</span></button><button class="opt" data-go="evt">${ic("cal",C.t)}<span style="flex:1"><b>Etkinlik</b><br><span class="note">Kurum › Etkinlikler'de kayıt açılır</span></span><span>›</span></button><button class="opt" data-toast="Hareket formu açılır; Denetim Kurulu onayından sonra yayınlanır">${ic("coin",C.o)}<span style="flex:1"><b>Şeffaf hesap kaydı</b><br><span class="note">Gelir ya da gider, faturasıyla</span></span><span>›</span></button>`);
+def("g","ann","Duyuru hazırla","create","create",()=>{const F={"Tüm üyeler":1,"Bursa":.18,"Adigön kütüklü":.22,"Gençlik":.3};const n=Math.round(3200*ST.aud.reduce((a,t)=>a*F[t],1));return fld("g","at","Başlık","Örn. Kış dönemi etkinlik takvimi")+area("g","ax","Metin","Duyuru metni")+`<div class="fl" style="margin-bottom:0">Kime</div><div class="chips wrap">${Object.keys(F).map(t=>`<button class="chip${ST.aud.includes(t)?" on":""}" data-aud="${t}">${t}</button>`).join("")}</div><div class="card"><h4>Ulaşacak kişi <b>${n.toLocaleString("tr-TR")}</b></h4><div class="note">Uygulama ${Math.round(n*.92).toLocaleString("tr-TR")} · SMS ${Math.round(n*.66).toLocaleString("tr-TR")} · E-posta ${Math.round(n*.31).toLocaleString("tr-TR")}. İzin vermeyenlere gönderilmez.</div></div><button class="btn ok" data-publish>Yayınla</button>`;});
+def("g","evt","Etkinlik ekle","create","create",()=>fld("g","et","Etkinlik adı","Örn. Yeni yıl buluşması")+fld("g","ed","Tarih","Örn. 9 Oca")+fld("g","ew","Yer","Örn. Bursa")+fld("g","em","Kontenjan","50","number")+`<button class="btn ok" data-addev>Yayınla</button>`);
+def("g","members","Üyeler","members",null,()=>{const tabs=["Tasdik bekleyen","Tüm üyeler"];const body=ST.mf==="Tasdik bekleyen"?(D.pending.length?D.pending.map((p,i)=>`<button class="row" data-go="verify" data-sel="${i}">${av(p.n)}<span class="t"><b>${esc(p.n)}</b><span>${esc(p.w)} · Kütük: ${esc(p.k)}</span><em>${p.tanik?"Tanıyan: "+esc(p.tanik):"Tanıyan yok"}</em></span><span class="chev">›</span></button>`).join(""):`<div class="empty">Tasdik bekleyen kayıt yok.</div>`):allMem().map((m,i)=>`<button class="row" data-go="gmember" data-sel="${i}">${av(m[0])}<span class="t"><b>${esc(m[0])}</b><span>${esc(m[1])} · Kütük: ${esc(m[2])}</span></span><span class="chev">›</span></button>`).join("");return `<div class="chips">${tabs.map(t=>`<button class="chip${ST.mf===t?" on":""}" data-mf="${t}">${t}${t==="Tasdik bekleyen"&&D.pending.length?` (${D.pending.length})`:""}</button>`).join("")}</div><div class="card">${body}</div>`;});
+def("g","verify","Üye tasdiki","members","members",()=>{const p=D.pending[P.g.sel.verify||0];if(!p)return `<div class="empty">Bu kayıt tasdik edildi.</div>`;return `<div class="me">${av(p.n,"xl")}<b>${esc(p.n)}</b><div class="note">${esc(p.w)} · Kütük: ${esc(p.k)} · Kayıt ${esc(p.d)}</div></div><div class="card"><h4>Kontroller</h4>${[["Telefon doğrulandı","Tamam","s4"],["Kütük bilgisi","Görüşmede teyit","s1"],["Tanıyan üye",p.tanik||"Belirtmedi",p.ok?"s4":"s1"],["Onaylar","Verildi","s4"]].map(([k,v,c])=>`<div class="row"><span class="t"><b>${k}</b></span><span class="pill ${c}">${esc(v)}</span></div>`).join("")}</div>${p.ok?`<div class="info">Tanıyan üye onay verdi; kısa bir telefon teyidi yeterli.</div>`:`<div class="note">Tanıyan üye onayı yoksa kişiyi arayıp kütüğünü ve ailesini sorun.</div>`}<button class="btn ok" data-toast="Arama başlatıldı">${sv("phone")}Ara</button>`+area("g","vn","Görüşme notu","Örn. Kütük köyünü ve ailesini teyit ettim")+`<div class="two"><button class="btn am" data-toast="Ek bilgi istendi">Ek bilgi iste</button><button class="btn ok" data-approve>Tasdik et</button></div>`;});
+def("g","gmember","Üye","members","members",()=>{const m=allMem()[P.g.sel.gmember||0];const cs=D.cases.filter(c=>c.who===m[0]);return `<div class="me">${av(m[0],"xl")}<b>${esc(m[0])}</b><div class="note">${esc(m[1])} · Kütük: ${esc(m[2])} · ${esc(m[3])}</div></div><div class="card"><h4>Başvuruları</h4>${cs.length?cs.map(gCase).join(""):`<div class="empty">Başvurusu yok.</div>`}</div>`;});
+def("g","acct","Hesabım","acct",null,()=>`<div class="me">${av(STAFF.n,"xl")}<b>${STAFF.n}</b><div class="note">${STAFF.rol}</div></div><div class="card">${lrow("log",null,"hist",C.d,"İşlem kaydı","Kim, ne zaman, ne yaptı")}${lrow("roles",null,"lock",C.p,"Yetkilerim","Rolünüzün görebildikleri")}${lrow("calls",null,"chat",C.g,"Çağrı kayıtları","Gelen ve giden aramalar")}</div><button class="btn no" data-toast="Çıkış yapıldı (örnek)">Çıkış yap</button>`);
+def("g","log","İşlem kaydı","acct","acct",()=>`<div class="note">Bu kayıt silinemez; Denetim Kurulu ve İhtiyarlar Heyeti görür.</div><div class="card">${D.log.map(l=>`<div class="row" style="align-items:flex-start">${ic("hist",C.d)}<span class="t"><b style="font-weight:500">${esc(l[2])}</b><span>${esc(l[0])} · ${esc(l[1])}</span></span></div>`).join("")}</div>`);
+def("g","roles","Yetkilerim","acct","acct",()=>`<div class="card"><div class="kv">${[["Rol","Operatör"],["Birim","Koordinasyon Merkezi"],["Bölge","Tüm bölgeler"]].map(([k,v])=>`<span>${k}</span><span>${v}</span>`).join("")}</div></div><div class="card"><h4>Gizlilik kademeleri</h4>${TIERS.map(([n],i)=>`<div class="row">${tier(i+1)}<span class="t"><span>${["Herkes görür","Tasdikli üyeler","Operatör açar","Koordinatör onayı","Yalnızca Heyet"][i]}</span></span></div>`).join("")}</div>`);
+def("g","calls","Çağrı kayıtları","acct","acct",()=>`<div class="card">${[["Gelen","Ayşe Demir","Bursa · üyelik durumu","10:42 · 4 dk"],["Giden","Kemal Yıldız","Almatı · tasdik görüşmesi","10:15 · 7 dk"],["Gelen","Bilinmeyen numara","Rusya · bilgi talebi","09:58 · 2 dk"]].map(([y,n,s,t])=>`<div class="row">${ic("chat",y==="Gelen"?C.g:C.b)}<span class="t"><b>${n}</b><span>${y} · ${s} · ${t}</span></span></div>`).join("")}</div><button class="btn" data-toast="Yeni görüşme kaydı açılır">Yeni görüşme kaydı</button>`);
+
+const SHEET={
+ act:()=>{const c=caseOf(P.g.sel.file);if(!c)return "";const f=P.g.f;
+  if(c.st===0)return `<h4>Birime yönlendir</h4><div class="note">${esc(c.no)} · ${esc(c.t)}</div><div class="chips wrap">${UNITS.map(u=>`<button class="chip${f.unit===u?" on":""}" data-unit="${u}">${u}</button>`).join("")}</div>`+area("g","why","Gerekçe","Neden bu birim? Üye bu notu görür.")+`<button class="btn" data-do="route">Yönlendir</button>`;
+  if(c.st===1)return `<h4>Karar kaydet</h4><div class="note">${esc(c.u)} adına</div>${["Kabul","Ret","Ek bilgi iste"].map(r=>`<button class="opt" data-res="${r}" aria-pressed="${f.res===r}">${r}<span>${f.res===r?sv("tick"):""}</span></button>`).join("")}`+area("g","why",f.res==="Ek bilgi iste"?"Üyeden istenen":"Gerekçe",f.res==="Ek bilgi iste"?"Örn. Program taslağını ekler misiniz?":"Kararın gerekçesi. Üye bu notu görür.")+`<button class="btn" data-do="decide">Kaydet</button>`;
+  if(c.st===2)return `<h4>Uygulamaya al</h4><div class="note">Kararın hayata geçmesinden kim sorumlu?</div><div class="chips wrap">${PEOPLE.map(u=>`<button class="chip${f.sor===u?" on":""}" data-sor="${u}">${u}</button>`).join("")}</div>`+fld("g","due","Bitiş tarihi","Örn. 20 Ara")+`<button class="btn" data-do="exec">Uygulamaya al</button>`;
+  return `<h4>Tamamla</h4>`+area("g","why","Sonuç","Örn. Atölye yapıldı, 32 kişi katıldı.")+`<button class="btn alt" data-toast="Fotoğraf ekleme açılır">Fotoğraf ya da belge ekle</button><button class="btn ok" data-do="finish">Tamamlandı olarak işaretle</button>`;},
+ msg:()=>`<h4>Üyeye yaz</h4>`+area("g","msgx","Mesaj","Üye bu mesajı başvurusunda görür")+`<button class="btn" data-do="gmsg">Gönder</button>`,
+ reply:()=>`<h4>Yanıtla</h4>`+area("m","rep","Mesajınız","Örn. Program taslağını ekledim.")+`<button class="btn te" data-toast="Dosya seçme açılır">Belge ekle</button><button class="btn" data-do="mreply">Gönder</button>`,
+ here:()=>`<h4>Buradayım</h4><div class="note">Bu paylaşım toplulukta görünür.</div><div class="post"><div class="ph">${av(ME.n)}<div><b>${ME.n}</b><small>${ME.ik} · ${ME.kut}</small></div></div></div>`+area("m","hx","Birkaç kelime ekleyin (isteğe bağlı)","Örn. Bursa'da öğretmenim, gençlerle çalışmak isterim.")+`<button class="btn ok" data-do="here">Paylaş</button>`,
+ newpost:()=>`<h4>Paylaş</h4><div class="chips">${["Soru-cevap","Etkinlik","Buradayım"].map(c=>`<button class="chip${(P.m.f.pc||"Soru-cevap")===c?" on":""}" data-pc="${c}">${c}</button>`).join("")}</div>`+area("m","px","Ne paylaşmak istersiniz?","Yazın")+`<button class="btn pu" data-toast="Fotoğraf seçme açılır">Fotoğraf ekle</button><button class="btn" data-do="post">Paylaş</button>`,
+ payaidat:()=>`<h4>Aidat öde</h4><div class="kv"><span>Tutar</span><span>1.200 ₺</span><span>Alıcı</span><span>Bursa Temsilciliği</span></div><button class="opt" aria-pressed="true">Kart ile öde<span>✓</span></button><button class="opt">Banka havalesi<span></span></button><button class="btn ok" data-do="aidat">Öde</button>`,
+ paybag:()=>`<h4>Bağış</h4><div class="kv"><span>Tutar</span><span>${tl0(ST.bag)}</span><span>Kampanya</span><span>Kış yardımı</span></div><label class="note" style="display:flex;gap:8px"><input type="checkbox"> Adım bağışçılar arasında görünmesin</label><button class="btn am" data-do="bag">Bağışla</button>`,
+ support:()=>`<h4>Destek ol</h4><div class="note">${esc(P.m.f.sup||"")}</div><div class="chips wrap">${["Para","Ekipman","Ustalık"].map(t=>`<button class="chip${(P.m.f.st||"Para")===t?" on":""}" data-supt="${t}">${t}</button>`).join("")}</div>`+fld("m","sa","Tutar ya da açıklama","Örn. 2.000 ₺ ya da berber koltuğu")+`<button class="btn pi" data-do="support">Gönder</button>`,
+};
+
+let toastT={};
+const toast=(ph,m)=>{const t=document.getElementById("toast-"+ph);if(!t)return;t.textContent=m;t.hidden=false;clearTimeout(toastT[ph]);toastT[ph]=setTimeout(()=>{t.hidden=true},2000);};
+const logit=w=>D.log.unshift([now(),STAFF.n,w]);
+
+const toSocial=()=>`<a class="ib app" href="${esc(otherUrl())}" target="ahiska-sosyal" aria-label="Ahıska Sosyal Medya’ya geç" title="Ahıska Sosyal Medya’ya geç">${sv("social")}</a>`;
+function renderPhone(ph){
+ const s=A[ph][P[ph].cur],st=P[ph],tabs=TABS[ph],tab=s.tab||tabs[0][0];
+ let hdr;
+ if(s.id==="home")hdr=`${av(ME.n)}<span class="hello">Merhaba, ${ME.ad}<small>${ME.kut}</small></span>${toSocial()}`;
+ else if(s.id==="inbox")hdr=`${av(STAFF.n)}<span class="hello">${STAFF.n}<small>${STAFF.rol}</small></span>`;
+ else hdr=`${s.parent?`<button class="back" data-back aria-label="Geri">${sv("back")}</button>`:""}<h3>${s.t}</h3>${ph==="m"&&!s.entry&&!s.parent?toSocial():""}`;
+ return `<div class="phone${ph==="m"&&ST.big?" big":""}${s.entry?" entry":""}"><div class="status"><span>9:41</span><svg viewBox="0 0 46 13" fill="currentColor" aria-hidden="true"><path d="M0 9h3v4H0zM5 6h3v7H5zM10 3h3v10h-3zM15 0h3v13h-3z"/><rect x="24" y="1" width="18" height="11" rx="3" fill="none" stroke="currentColor"/><rect x="26" y="3" width="12" height="7" rx="1.5"/><path d="M43.500 4.500h1.500v4h-1.500z"/></svg></div><div class="hdr">${hdr}</div><div class="scr ${st.dir}" id="scr-${ph}">${s.b()}</div>${s.entry?"":`<nav class="tabs" aria-label="Sekmeler">${tabs.map(([id,n,l],i)=>`<button class="tab${i===2?" mid":""}" data-tab="${id}"${tab===id?' aria-current="page"':""}>${i===2?`<i>${sv(n)}</i>`:sv(n)}${l}</button>`).join("")}</nav>`}${st.sheet?`<div class="sheetwrap"><button class="scrim" data-close aria-label="Kapat"></button><div class="sheet${st.shNew?" in1":""}" role="dialog" aria-modal="true" aria-label="İşlem">${SHEET[st.sheet]()}<button class="x" data-close>Kapat</button></div></div>`:""}<div class="toast" id="toast-${ph}" hidden></div></div>`;
+}
+const MAP={m:[["→","Giriş ve kayıt",["welcome",["login"],["register"],["wait"],["pin",["forgot"]]]],["1","Ana sayfa",["home",["cases",["case"],["new"]],["muhasebe"]]],["2","Topluluk",["feed",["post"]]],["3","Kartım",["card"]],["4","Kurum",["org",["pyramid",["level"]],["news",["newsd"]],["events"],["vote"],["archive"],["dayanisma"],["offices"],["dir",["member"]]]],["5","Profil",["me",["info"],["docs",["doc"],["verifydoc"]],["pay"],["proxy"],["perms"],["easy"]]]],
+ g:[["1","İşlerim",["inbox"]],["2","Dosyalar",["files",["file"],["access",["accessd"]]]],["3","Yeni",["create",["ann"],["evt"]]],["4","Üyeler",["members",["verify"],["gmember"]]],["5","Hesabım",["acct",["log"],["roles"],["calls"]]]]};
+const node=(ph,n,root)=>{const [id,...k]=n;return `<li><button class="${P[ph].cur===id?"on":""}" data-ph="${ph}" data-go="${id}"${root?' style="font-weight:600"':""}>${A[ph][id].map||A[ph][id].t}</button>${k.length?`<ul>${k.map(x=>node(ph,x)).join("")}</ul>`:""}</li>`;};
+function renderMap(ph){
+ document.getElementById("tree-"+ph).innerHTML=MAP[ph].map(([n,l,t])=>`<div class="grp"><b><i${n==="→"?' style="background:var(--green)"':""}>${n==="→"?"↪":n}</i>${l}</b><ul>${node(ph,t,true)}</ul></div>`).join("");
+ document.getElementById("cr-"+ph).innerHTML="Şu an: "+chain(ph,P[ph].cur).map((s,i,a)=>i===a.length-1?`<b>${s.map||s.t}</b>`:s.map||s.t).join(" › ");
+}
+
+/* Cyrillic script option: Turkish written in Cyrillic, as read by Ahıska Turks in Central Asia and Russia */
+const CYR={"a":"а","b":"б","c":"дж","ç":"ч","d":"д","e":"е","f":"ф","g":"г","ğ":"ғ","h":"х","ı":"ы","i":"и","j":"ж","k":"к","l":"л","m":"м","n":"н","o":"о","ö":"ө","p":"п","r":"р","s":"с","ş":"ш","t":"т","u":"у","ü":"ү","v":"в","y":"й","z":"з","w":"в","q":"к","x":"кс"};
+const cyr=t=>t.replace(/[A-Za-zÇçĞğİıÖöŞşÜü]/g,ch=>{const lo=ch==="İ"?"i":ch==="I"?"ı":ch.toLocaleLowerCase("tr");const r=CYR[lo];if(!r)return ch;return ch===lo?r:r[0].toUpperCase()+r.slice(1);});
+let CY=false;
+const cyrAll=()=>{if(!CY)return;for(const root of document.querySelectorAll(".phone")){const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){if(/[A-Za-zçğıöşüÇĞİÖŞÜ]/.test(n.nodeValue)&&!/^(BSV|AA-)/.test(n.nodeValue.trim()))n.nodeValue=cyr(n.nodeValue);}for(const el of root.querySelectorAll("[placeholder]"))el.placeholder=cyr(el.placeholder);}};
+document.addEventListener("click",e=>{if(e.target.closest("[data-abc]")){CY=!CY;const b=document.getElementById("abc");b.setAttribute("aria-pressed",String(CY));b.textContent=CY?"Latin":"Кирилл";render();}});
+function render(ph){
+ if(!ph){render("m");render("g");return;}
+ const el=document.getElementById("ph-"+ph),sc=document.getElementById("scr-"+ph),keep=sc&&!P[ph].dir?sc.scrollTop:0;
+ el.innerHTML=renderPhone(ph);
+ const n=document.getElementById("scr-"+ph);if(n&&keep)n.scrollTop=keep;
+ P[ph].dir="";P[ph].shNew=false;renderMap(ph);cyrAll();
+}
+function sw(){for(const b of document.querySelectorAll("[data-sw]")){const k=b.dataset.sw;b.setAttribute("aria-pressed",String(ST.shown===k));}const R=document.documentElement,h=handMode();if(h)R.dataset.hand=h;else delete R.dataset.hand;R.dataset.shown=ST.shown;for(const k of ["m","g"]){const c=document.getElementById("col-"+k);c.hidden=ST.shown!==k;c.inert=h==="dik"&&ST.shown!==k;}}
+function go(ph,id,sel){const st=P[ph];if(!A[ph][id])return;const d0=depth(ph,st.cur),d1=depth(ph,id);if(sel!==undefined)st.sel[id]=sel;st.dir=id===st.cur?"":(d1>=d0?"fwd":"bwd");st.cur=id;st.sheet=null;render(ph);}
+
+const DO={
+ route(){const c=caseOf(P.g.sel.file),f=P.g.f;if(!f.unit){toast("g","Bir birim seçin");return;}c.st=1;c.u=f.unit;c.h.push({at:now(),by:STAFF.n,w:f.unit+" birimine yönlendirildi",y:(f.why||"").trim()});logit(`${c.no} → ${f.unit}`);done(c);},
+ decide(){const c=caseOf(P.g.sel.file),f=P.g.f;if(!f.res){toast("g","Bir sonuç seçin");return;}const why=(f.why||"").trim();if(!why){toast("g",f.res==="Ek bilgi iste"?"Üyeden ne istediğinizi yazın":"Gerekçe yazın");return;}
+  if(f.res==="Ek bilgi iste"){c.ask=why;c.h.push({at:now(),by:c.u,w:"Ek bilgi istendi",y:why});logit(`${c.no}: ek bilgi istendi`);done(c);return;}
+  c.res=f.res;c.st=f.res==="Kabul"?2:4;c.h.push({at:now(),by:c.u,w:"Karar: "+f.res,y:why});logit(`${c.no}: karar ${f.res}`);done(c);},
+ exec(){const c=caseOf(P.g.sel.file),f=P.g.f;if(!f.sor){toast("g","Bir sorumlu seçin");return;}c.st=3;c.sor=f.sor;c.h.push({at:now(),by:STAFF.n,w:"Uygulamaya alındı · sorumlu "+f.sor.split(" ·")[0]+((f.due||"").trim()?" · bitiş "+f.due.trim():"")});logit(`${c.no}: uygulamaya alındı`);done(c);},
+ finish(){const c=caseOf(P.g.sel.file),why=(P.g.f.why||"").trim();if(!why){toast("g","Sonucu yazın");return;}c.st=4;c.h.push({at:now(),by:c.sor?c.sor.split(" ·")[0]:STAFF.n,w:"Tamamlandı",y:why});logit(`${c.no}: tamamlandı`);done(c);},
+ gmsg(){const c=caseOf(P.g.sel.file),x=(P.g.f.msgx||"").trim();if(!x){toast("g","Mesaj yazın");return;}c.h.push({at:now(),by:STAFF.n,w:"Görevliden mesaj",y:x});P.g.f.msgx="";P.g.sheet=null;render("g");toast("g","Mesaj gönderildi");if(c.who===ME.n)render("m");},
+ mreply(){const c=caseOf(P.m.sel.case)||myCases()[0],x=(P.m.f.rep||"").trim();if(!x){toast("m","Mesajınızı yazın");return;}c.h.push({at:now(),by:ME.n,w:"Üyenin yanıtı",y:x});c.ask=null;P.m.f.rep="";P.m.sheet=null;render("m");toast("m","Yanıtınız iletildi");render("g");},
+ here(){const x=(P.m.f.hx||"").trim();D.posts.unshift({id:Date.now(),by:ME.n,w:ME.sehir,k:ME.vil,c:"Buradayım",at:"Şimdi",x:x||`Merhaba, ben de buradayım! ${ME.sehir}, kütüğüm ${ME.vil}.`,lk:0,cm:[]});ST.here=true;P.m.f.hx="";P.m.sheet=null;ST.fc="Tümü";render("m");toast("m","Paylaşıldı · hemşerileriniz görecek");setTimeout(()=>{D.posts[0].cm.push(["Murat Karahan",`Hoş geldin ${ME.ad}!`]);D.posts[0].lk+=3;render("m");},3500);},
+ post(){const x=(P.m.f.px||"").trim();if(!x){toast("m","Bir şey yazın");return;}D.posts.unshift({id:Date.now(),by:ME.n,w:ME.sehir,k:ME.vil,c:P.m.f.pc||"Soru-cevap",at:"Şimdi",x,lk:0,cm:[]});P.m.f.px="";P.m.sheet=null;render("m");toast("m","Paylaşıldı");},
+ aidat(){ST.pay.aidat=true;D.kasa.in[1][1]+=1200;P.m.sheet=null;render("m");toast("m","Aidat ödendi · makbuz Belgelerim'de");logit(ME.n+" 2026 aidatını ödedi (otomatik)");render("g");},
+ bag(){D.kasa.in[0][1]+=ST.bag;D.kasa.tx.unshift(["Bağış: Kış yardımı","Bursa · "+now(),ST.bag]);P.m.sheet=null;render("m");toast("m","Teşekkürler · Şeffaf hesapta görünecek");},
+ support(){P.m.sheet=null;render("m");toast("m","Desteğiniz Ekonomi Komitesine iletildi");},
+};
+const pend=()=>{let p=D.pending.find(x=>x.acc);if(!p){p={n:ACC.n,w:ME.sehir,k:ME.vil,d:"Bugün",tanik:"",ok:false,acc:true};D.pending.push(p);}return p;};
+/* Oturumu bu telefonda açar. Tasdiksiz hesap yalnızca bekleme ekranını görür ve görevlinin listesine düşer. */
+function signIn(a,msg){const prev=ME.n,was=ME.demo;ACC={...a,apps:{...a.apps,arsiv:true}};saveAcc();setMe(ACC);
+ if(ME.demo&&was)D.cases.forEach(c=>{if(c.who===prev)c.who=ME.n;});
+ P.m.f={};P.m.sheet=null;ST.err="";
+ if(ACC.ok){go("m","home");if(msg)toast("m",msg);return;}
+ pend();go("m","wait");render("g");}
+function signOut(){if(ACC){ACC.apps.arsiv=false;saveAcc();}P.m.sheet=null;ST.ls=0;go("m","welcome");toast("m","Çıkış yapıldı");}
+/* Sosyal Medya'dan gelen bağlantı: aynı hesapla aç, istenmişse ilgili ekrana git. */
+function takeHand(){const h=readHand();if(!h)return false;const a=cleanAcc(h.a);if(a)signIn(a,"Sosyal Medya hesabınızla giriş yapıldı");else if(!signedIn())return false;
+ if(ACC.ok&&h.go==="katki"){ST.sent=null;ST.pick="Arşiv katkısı";P.m.f.nmsg=String(h.text||"").slice(0,600);go("m","new");}return true;}
+function done(c){P.g.f={};P.g.sheet=null;render("g");toast("g","Kaydedildi");if(c.who===ME.n)render("m");}
+
+const keepF=e=>{const t=e.target;if(t.dataset&&t.dataset.tq!==undefined){ST.tq=t.value;const pos=t.selectionStart;render("m");const n=document.getElementById("m-tq");if(n){n.focus();n.setSelectionRange(pos,pos);}return;}const k=t.dataset&&t.dataset.f;if(!k)return;const h=t.closest("[id^=ph-]");if(h)P[h.id.slice(3)].f[k]=t.type==="checkbox"?t.checked:t.value;};
+document.addEventListener("input",keepF);document.addEventListener("change",keepF);
+document.addEventListener("click",e=>{
+ const q=s=>e.target.closest(s);let b;
+ if(b=q("[data-sw]")){ST.shown=b.dataset.sw;sw();return;}
+ const host=e.target.closest("[id^=ph-]"),dp=q("[data-ph]");const ph=dp?dp.dataset.ph:(host&&host.id.slice(3));if(!ph)return;
+ if(!host&&ST.shown!==ph&&matchMedia("(max-width:899px)").matches){ST.shown=ph;sw();}
+ const st=P[ph];
+ if(q("[data-close]")){st.sheet=null;render(ph);return;}
+ if(b=q("[data-sheet]")){if(b.dataset.sup)st.f.sup=b.dataset.sup;st.sheet=b.dataset.sheet;st.shNew=true;render(ph);return;}
+ if(b=q("[data-do]")){DO[b.dataset.do]();return;}
+ if(b=q("[data-unit]")){st.f.unit=b.dataset.unit;render(ph);return;}
+ if(b=q("[data-res]")){st.f.res=b.dataset.res;render(ph);return;}
+ if(b=q("[data-sor]")){st.f.sor=b.dataset.sor;render(ph);return;}
+ if(b=q("[data-pc]")){st.f.pc=b.dataset.pc;render(ph);return;}
+ if(b=q("[data-supt]")){st.f.st=b.dataset.supt;render(ph);return;}
+ if(b=q("[data-tab]")){const id=b.dataset.tab;st.sheet=null;st.dir=id===st.cur?"":"bwd";st.cur=id;render(ph);const s=document.getElementById("scr-"+ph);if(s)s.scrollTop=0;return;}
+ if(b=q("[data-go]")){const id=b.dataset.go,raw=b.dataset.sel;const sel=raw===undefined?undefined:(raw!==""&&!isNaN(+raw)?+raw:raw);if(A[ph][id].entry)ST.err="";if(id==="login"){ST.ls=+(b.dataset.ls||0);P.m.f.tel||=DEMO.tel;delete P.m.f.code;}if(id==="register"&&!b.dataset.rs)ST.rs=0;if(b.dataset.rs){ST.rs=+b.dataset.rs;ST.tanik=null;ST.tq="";}if(id==="new"){ST.sent=null;ST.pick=b.dataset.pick||null;}if(id==="level")ST.lt="Paylaşımlar";if(id==="login"||id==="pin")ST.pin="";if(id==="file"||id==="verify")st.f={};go(ph,id,sel);return;}
+ if(q("[data-back]")){const p=A[ph][st.cur].parent;if(p){st.dir="bwd";st.cur=p;st.sheet=null;render(ph);}return;}
+ if(b=q("[data-toast]")){toast(ph,b.dataset.toast);return;}
+ if(ph==="m"){
+  if(q("[data-cont]")){ACC=loadAcc()||ACC;signIn(ACC,"Sosyal Medya hesabınızla giriş yapıldı");return;}
+  if(q("[data-out]")){signOut();return;}
+  if(q("[data-lnext]")){const f=P.m.f;ST.err=ST.ls===0&&digits(f.tel).length<10?"Telefon numarasını alan koduyla birlikte yazın.":ST.ls===1&&digits(f.code??"482917").length!==6?"SMS ile gelen 6 haneli kodu yazın.":"";if(!ST.err)ST.ls++;render("m");return;}
+  if(b=q("[data-tanik]")){ST.tanik=b.dataset.tanik;render("m");return;}
+  if(q("[data-rnext]")){const f=P.m.f;
+   ST.err=ST.rs===0&&!(f.ad||"").trim()?"Adınızı ve soyadınızı yazın.":ST.rs===0&&digits(f.rtel).length<10?"Telefon numarasını alan koduyla birlikte yazın.":ST.rs===1&&!(f.sehir||"").trim()?"Yaşadığınız şehri yazın.":ST.rs===3&&![0,1,2].every(i=>document.getElementById("m-c"+i).checked)?"Devam etmek için ilk üç onayı işaretleyin.":"";
+   if(ST.err||ST.rs<3){if(!ST.err)ST.rs++;const ck=[0,1,2,3].map(i=>document.getElementById("m-c"+i)?.checked);render("m");ck.forEach((c,i)=>{const e=document.getElementById("m-c"+i);if(e)e.checked=!!c;});return;}
+   const t=ST.tanik||"",kisa=t.split(" ")[0]+" "+(t.split(" ")[1]||"")[0]+".";D.pending=D.pending.filter(x=>!x.acc);
+   signIn(cleanAcc({n:f.ad,tel:f.rtel,city:f.sehir,village:f.koy||(f.bolge!=="Seçin"&&f.bolge),ok:false}));
+   if(t){const p=pend();p.tanik=kisa+" · onay bekliyor";render("g");setTimeout(()=>{if(!D.pending.includes(p))return;p.tanik=kisa+" onayladı";p.ok=true;render("g");},5000);}return;}
+  if(q("[data-rprev]")){ST.err="";ST.rs=Math.max(0,ST.rs-1);render("m");return;}
+  if(b=q("[data-key]")){const k=b.dataset.key;if(k==="⌫")ST.pin=ST.pin.slice(0,-1);else if(ST.pin.length<4)ST.pin+=k;if(ST.pin.length===4){ST.pin="";const w=P.m.cur==="login",same=ACC&&(!w||digits(ACC.tel)===digits(P.m.f.tel));signIn(same?ACC:DEMO,w?"Şifreniz belirlendi · hoş geldiniz":"Giriş yapıldı");return;}render("m");return;}
+  if(q("[data-fp]")){signIn(ACC||DEMO,"Parmak izi ile giriş yapıldı");return;}
+  if(b=q("[data-pick]")){ST.pick=b.dataset.pick;render("m");return;}
+  if(q("[data-send]")){if(!ST.pick){toast("m","Önce başvuru türünü seçin");return;}const no="BSV-2026-0"+(160+D.cases.length);const msg=(P.m.f.nmsg||"").trim();D.cases.unshift({no,t:msg?(msg.length>48?msg.slice(0,46)+"…":msg):ST.pick,ty:ST.pick,st:0,u:"",who:ME.n,h:[{at:now(),by:ME.n,w:"Başvuru alındı",y:msg}]});ST.sent=no;P.m.f.nmsg="";render("m");render("g");return;}
+  if(b=q("[data-join]")){ST.ev[b.dataset.join]=true;const ev=D.events.find(x=>x.t===b.dataset.join);if(ev)ev.n++;render("m");toast("m","Kaydınız alındı · girişte QR'ınızı gösterin");return;}
+  if(b=q("[data-like]")){const id=+b.dataset.like;ST.liked[id]=!ST.liked[id];render("m");return;}
+  if(b=q("[data-comment]")){const p=D.posts.find(x=>x.id===+b.dataset.comment),x=(P.m.f.cmt||"").trim();if(!x){toast("m","Yorum yazın");return;}p.cm.push([ME.n,x]);P.m.f.cmt="";render("m");toast("m","Yorumunuz eklendi");return;}
+  if(b=q("[data-access]")){const i=+b.dataset.access,a=ARCH[i];ST.acc[i]="Bekliyor";D.access.unshift({id:Date.now(),who:ME.n,doc:a[0],k:a[2],why:"Aile tarihi",st:"Bekliyor",mi:i});render("m");toast("m","Erişim talebiniz Koordinasyon Merkezine gitti");render("g");return;}
+  for(const [k,key] of [["data-fc","fc"],["data-dir","dir"],["data-dz","dz"],["data-kz","kz"],["data-lt","lt"]])if(b=q("["+k+"]")){ST[key]=b.getAttribute(k);render("m");return;}
+  if(b=q("[data-vote]")){ST.voted=b.dataset.vote;render("m");toast("m","Oyunuz kaydedildi");return;}
+  if(b=q("[data-bag]")){ST.bag=+b.dataset.bag;render("m");return;}
+  if(b=q("[data-vis]")){ST.vis=+b.dataset.vis;render("m");return;}
+  if(b=q("[data-big]")){ST.big=b.dataset.big==="1";render("m");return;}
+ } else {
+  if(b=q("[data-ff]")){ST.ff=b.dataset.ff;render("g");return;}
+  if(b=q("[data-mf]")){ST.mf=b.dataset.mf;render("g");return;}
+  if(b=q("[data-aud]")){const t=b.dataset.aud;if(t==="Tüm üyeler")ST.aud=["Tüm üyeler"];else{ST.aud=ST.aud.filter(x=>x!=="Tüm üyeler");ST.aud=ST.aud.includes(t)?ST.aud.filter(x=>x!==t):[...ST.aud,t];if(!ST.aud.length)ST.aud=["Tüm üyeler"];}render("g");return;}
+  if(b=q("[data-accdo]")){const a=D.access.find(x=>x.id===P.g.sel.accessd)||D.access[0],d=b.dataset.accdo;a.st=d==="ok"?"Açıldı · 7 gün görüntüleme":d==="red"?"Reddedildi":(a.k===4?"Koordinatöre gönderildi":"İhtiyarlar Heyetine gönderildi");logit(`${a.doc} (${a.who}): ${a.st}`);render("g");toast("g","Kaydedildi");if(a.who===ME.n&&a.mi!==undefined){ST.acc[a.mi]=d==="ok"?"Açıldı":d==="red"?"Reddedildi":"Heyette";render("m");}return;}
+  if(q("[data-approve]")){const i=P.g.sel.verify||0,p=D.pending.splice(i,1)[0];if(p){D.members.push([p.n,p.w,p.k,"Yeni üye"]);logit(p.n+" adlı üyeyi tasdik etti");}P.g.f={};go("g","members");if(p&&p.acc&&ACC){ACC.ok=true;saveAcc();if(signedIn()){go("m","home");}}toast("g",(p?p.n:"Üye")+" tasdik edildi · üye kartı açıldı");return;}
+  if(q("[data-publish]")){const f=P.g.f,t=(f.at||"").trim();if(!t){toast("g","Başlık yazın");return;}D.news.unshift({t,d:now(),by:"Genel Merkez",x:(f.ax||"").trim()||t});logit(`“${t}” duyurusunu yayınladı`);P.g.f={};go("g","create");toast("g","Yayınlandı");render("m");return;}
+  if(q("[data-addev]")){const f=P.g.f,t=(f.et||"").trim();if(!t){toast("g","Etkinlik adı yazın");return;}D.events.push({t,d:(f.ed||"").trim()||"Tarih yakında",w:(f.ew||"").trim()||"—",n:0,max:Math.max(1,+f.em||50)});logit(`“${t}” etkinliğini yayınladı`);P.g.f={};go("g","create");toast("g","Etkinlik yayınlandı");render("m");return;}
+ }
+});
+document.getElementById("toplogo").innerHTML=sv("logo");
+/* Telefonda tam ekran demo: dikeyde telefon, yatayda geniş düzen. Yükseklik klavye açılınca da görünen alana uyar. */
+const handMode=()=>innerHeight<=500&&(screen.orientation?screen.orientation.type.startsWith("landscape"):innerWidth>innerHeight)?"yatay":innerWidth<=600?"dik":"";
+const fitHeight=()=>{document.documentElement.style.setProperty("--app-h",(window.visualViewport?.height||innerHeight)+"px");if(handMode())window.scrollTo(0,0);};
+addEventListener("resize",fitHeight);window.visualViewport?.addEventListener("resize",fitHeight);fitHeight();
+/* Tam ekran yalnızca dokunuşla istenebilir. iPhone Safari desteklemiyorsa Ana Ekrana Ekle ile çubuksuz açılır. */
+addEventListener("click",()=>{if(handMode()&&matchMedia("(pointer:coarse)").matches&&document.fullscreenEnabled&&!document.fullscreenElement)document.documentElement.requestFullscreen({navigationUI:"hide"}).catch(()=>{});},{once:true});
+/* Telefonda diğer uygulama yeni sekme yerine aynı ekranda açılır. */
+addEventListener("click",e=>{const a=e.target.closest('a[target^="ahiska-"]');if(a&&handMode()){e.preventDefault();location.href=a.href;}});
+document.getElementById("sw-m").innerHTML=sv("user")+"Üye";document.getElementById("sw-g").innerHTML=sv("inbox")+"Görevli";
+/* Telefonda Sosyal Medya'ya gidip dönünce demo verisi kaybolmasın: sekme kapanana kadar saklanır. */
+const MEM="ahiska-arsiv-demo";
+try{const m=JSON.parse(sessionStorage.getItem(MEM));if(m){Object.assign(D,m.D);Object.assign(ST,m.ST,{pin:"",err:"",ls:0,rs:0});Object.assign(P.g,{cur:m.g.cur,sel:m.g.sel});if(ME.demo)D.cases.forEach(c=>{if(c.who===m.who)c.who=ME.n;});}}catch{}
+addEventListener("pagehide",()=>{try{sessionStorage.setItem(MEM,JSON.stringify({D,ST,who:ME.n,g:{cur:P.g.cur,sel:P.g.sel}}));}catch{}});
+addEventListener("resize",sw);
+P.m.cur="welcome";render();sw();
+if(location.hash.startsWith("#hesap=")){ST.shown="m";sw();}
+if(!takeHand()&&signedIn())signIn(ACC);
+addEventListener("hashchange",takeHand);
+/* Sosyal Medya sekmesinde giriş, çıkış ya da profil değişikliği olursa burada da güncellenir. */
+addEventListener("storage",e=>{if(e.key!==KEY)return;const a=loadAcc();if(!a)return;if(signedIn()&&a.apps.arsiv&&a.tel===ACC.tel){const prev=ME.n;ACC=a;setMe(a);D.cases.forEach(c=>{if(c.who===prev)c.who=ME.n;});}else if(!signedIn()){ACC=a;setMe(a);}else return;render("m");});
+}
+</script>
+</body>
+</html>
